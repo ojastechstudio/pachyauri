@@ -132,6 +132,9 @@ export default async function ProductDetailPage({
               <span className="font-serif text-3xl font-medium text-brand">
                 {formatNpr(product.priceNpr)}
               </span>
+              {product.unit ? (
+                <span className="text-xs text-stone-muted">/ {product.unit}</span>
+              ) : null}
               {product.compareAtPriceNpr &&
               product.compareAtPriceNpr > product.priceNpr ? (
                 <>
@@ -144,6 +147,28 @@ export default async function ProductDetailPage({
                 </>
               ) : null}
             </div>
+
+            {product.variantsJson && product.variantsJson.length > 0 ? (
+              <div className="mt-5 space-y-3">
+                {product.variantsJson.map((variant) => (
+                  <div key={variant.name}>
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-stone-muted">
+                      {variant.name}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {variant.values.map((val) => (
+                        <span
+                          key={val}
+                          className="border border-stone-border bg-white px-3 py-1 text-xs text-espresso"
+                        >
+                          {val}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
 
             {product.shortDescription ? (
               <p className="mt-5 text-sm leading-relaxed text-espresso/90">
@@ -192,6 +217,14 @@ export default async function ProductDetailPage({
                   <dd className="mt-1 text-espresso">{product.origin}</dd>
                 </div>
               ) : null}
+              {product.attributesJson?.map((attr) => (
+                <div key={attr.key}>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-stone-muted">
+                    {attr.key}
+                  </dt>
+                  <dd className="mt-1 text-espresso">{attr.value}</dd>
+                </div>
+              ))}
             </dl>
 
             <div className="mt-8 grid grid-cols-2 gap-3 border-t border-stone-border pt-6 text-[11px] text-stone-muted">

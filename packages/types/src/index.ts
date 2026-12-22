@@ -201,6 +201,18 @@ export interface ProductImageDto {
   displayOrder: number;
 }
 
+export type ProductStatus = 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+
+export interface ProductVariantOptionDto {
+  name: string;
+  values: string[];
+}
+
+export interface ProductAttributeDto {
+  key: string;
+  value: string;
+}
+
 export interface ProductDto {
   id: string;
   slug: string;
@@ -209,6 +221,12 @@ export interface ProductDto {
   nameNp?: string | null;
   priceNpr: number;
   compareAtPriceNpr?: number | null;
+  currency?: string | null;
+  unit?: string | null;
+  status?: ProductStatus;
+  tags?: string[] | null;
+  variantsJson?: ProductVariantOptionDto[] | null;
+  attributesJson?: ProductAttributeDto[] | null;
   shortDescription?: string | null;
   description?: string | null;
   material?: string | null;

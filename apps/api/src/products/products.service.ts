@@ -86,7 +86,7 @@ export class ProductsService {
     if (query.search?.trim()) {
       const term = `%${query.search.trim().toLowerCase()}%`;
       qb.andWhere(
-        '(LOWER(p.name) LIKE :term OR LOWER(COALESCE(p.nameNp, \'\')) LIKE :term OR LOWER(COALESCE(p.shortDescription, \'\')) LIKE :term OR LOWER(COALESCE(p.description, \'\')) LIKE :term OR LOWER(COALESCE(p.material, \'\')) LIKE :term OR LOWER(p.sku) LIKE :term OR LOWER(COALESCE(p.colorway, \'\')) LIKE :term OR LOWER(COALESCE(collection.name, \'\')) LIKE :term)',
+        '(LOWER(p.name) LIKE :term OR LOWER(COALESCE(p.nameNp, \'\')) LIKE :term OR LOWER(COALESCE(p.shortDescription, \'\')) LIKE :term OR LOWER(COALESCE(p.description, \'\')) LIKE :term OR LOWER(COALESCE(p.material, \'\')) LIKE :term OR LOWER(p.sku) LIKE :term OR LOWER(COALESCE(p.colorway, \'\')) LIKE :term OR LOWER(COALESCE(collection.name, \'\')) LIKE :term OR LOWER(COALESCE(CAST(p.tags AS text), \'\')) LIKE :term)',
         { term },
       );
     }
@@ -159,12 +159,64 @@ export class ProductsService {
     });
   }
 
+  private normalizeTags(tags?: string[] | null): string[] | null {
+    if (!Array.isArray(tags)) return null;
+    const cleaned = Array.from(
+      new Set(tags.map((t) => String(t).trim()).filter(Boolean)),
+    );
+    return cleaned.length > 0 ? cleaned : null;
+  }
+
+  private normalizeVariants(
+    variants?: Array<{ name: string; values: string[] }> | null,
+  ): Array<{ name: string; values: string[] }> | null {
+    if (!Array.isArray(variants)) return null;
+    const cleaned = variants
+      .map((v) => ({
+        name: String(v.name || '').trim(),
+        values: Array.from(
+          new Set(
+            (v.values ?? []).map((val) => String(val).trim()).filter(Boolean),
+          ),
+        ),
+      }))
+      .filter((v) => v.name && v.values.length > 0);
+    return cleaned.length > 0 ? cleaned : null;
+  }
+
+  private normalizeAttributes(
+    attrs?: Array<{ key: string; value: string }> | null,
+  ): Array<{ key: string; value: string }> | null {
+    if (!Array.isArray(attrs)) return null;
+    const cleaned = attrs
+      .map((a) => ({
+        key: String(a.key || '').trim(),
+        value: String(a.value || '').trim(),
+      }))
+      .filter((a) => a.key && a.value);
+    return cleaned.length > 0 ? cleaned : null;
+  }
+
   async create(dto: CreateProductDto) {
     const { images = [], ...rest } = dto;
+    const resolvedStatus: 'ACTIVE' | 'DRAFT' | 'ARCHIVED' =
+      rest.status ?? (rest.isActive === false ? 'DRAFT' : 'ACTIVE');
+    const resolvedIsActive =
+      rest.status !== undefined
+        ? rest.status === 'ACTIVE'
+        : rest.isActive ?? true;
+
     const product = this.productRepo.create({
       ...rest,
       slug: rest.slug.trim().toLowerCase(),
       sku: rest.sku.trim().toUpperCase(),
+      status: resolvedStatus,
+      isActive: resolvedIsActive,
+      currency: rest.currency?.trim() || 'NPR',
+      unit: rest.unit?.trim() || null,
+      tags: this.normalizeTags(rest.tags),
+      variantsJson: this.normalizeVariants(rest.variantsJson),
+      attributesJson: this.normalizeAttributes(rest.attributesJson),
       compareAtPriceNpr:
         rest.compareAtPriceNpr && rest.compareAtPriceNpr > 0
           ? rest.compareAtPriceNpr
@@ -199,10 +251,33 @@ export class ProductsService {
     if (!existing) throw new NotFoundException('Product not found');
 
     const { images, ...rest } = dto;
+    const statusPatch: Partial<ProductEntity> = {};
+    if (rest.status !== undefined) {
+      statusPatch.status = rest.status;
+      statusPatch.isActive = rest.status === 'ACTIVE';
+    } else if (rest.isActive !== undefined) {
+      statusPatch.isActive = rest.isActive;
+      statusPatch.status = rest.isActive ? 'ACTIVE' : 'DRAFT';
+    }
+
     Object.assign(existing, {
       ...rest,
+      ...statusPatch,
       ...(rest.slug ? { slug: rest.slug.trim().toLowerCase() } : {}),
       ...(rest.sku ? { sku: rest.sku.trim().toUpperCase() } : {}),
+      ...(rest.currency !== undefined
+        ? { currency: rest.currency?.trim() || 'NPR' }
+        : {}),
+      ...(rest.unit !== undefined ? { unit: rest.unit?.trim() || null } : {}),
+      ...(rest.tags !== undefined
+        ? { tags: this.normalizeTags(rest.tags) }
+        : {}),
+      ...(rest.variantsJson !== undefined
+        ? { variantsJson: this.normalizeVariants(rest.variantsJson) }
+        : {}),
+      ...(rest.attributesJson !== undefined
+        ? { attributesJson: this.normalizeAttributes(rest.attributesJson) }
+        : {}),
       ...(rest.compareAtPriceNpr !== undefined
         ? {
             compareAtPriceNpr:

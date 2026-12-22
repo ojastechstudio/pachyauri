@@ -25,6 +25,7 @@ import {
   clearAdminCache,
   getAdminToken,
 } from '@/lib/admin-api';
+import { AdminToastProvider } from '@/components/admin/ui/AdminToast';
 
 interface AdminNavItem {
   href: string;
@@ -275,7 +276,9 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      <main className="flex-1 overflow-x-auto p-4 sm:p-6 lg:p-10">{children}</main>
+      <main className="flex-1 overflow-x-auto p-4 sm:p-6 lg:p-10">
+        <AdminToastProvider>{children}</AdminToastProvider>
+      </main>
     </div>
   );
 }

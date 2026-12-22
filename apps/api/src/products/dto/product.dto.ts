@@ -3,12 +3,30 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
   Min,
   ValidateNested,
 } from 'class-validator';
+
+export class ProductVariantOptionInputDto {
+  @IsString()
+  name: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  values: string[];
+}
+
+export class ProductAttributeInputDto {
+  @IsString()
+  key: string;
+
+  @IsString()
+  value: string;
+}
 
 export class ProductImageInputDto {
   @IsString()
@@ -51,6 +69,35 @@ export class CreateProductDto {
   @IsInt()
   @Min(0)
   compareAtPriceNpr?: number | null;
+
+  @IsOptional()
+  @IsIn(['ACTIVE', 'DRAFT', 'ARCHIVED'])
+  status?: 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+
+  @IsOptional()
+  @IsString()
+  currency?: string | null;
+
+  @IsOptional()
+  @IsString()
+  unit?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[] | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductVariantOptionInputDto)
+  variantsJson?: ProductVariantOptionInputDto[] | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductAttributeInputDto)
+  attributesJson?: ProductAttributeInputDto[] | null;
 
   @IsOptional()
   @IsString()

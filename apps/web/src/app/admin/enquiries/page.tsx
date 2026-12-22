@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import {
   buildWhatsAppUrl,
   formatNpr,
@@ -37,6 +39,8 @@ const STATUS_BADGE: Record<EnquiryStatus, string> = {
 };
 
 export default function AdminEnquiriesPage() {
+  const router = useRouter();
+  const toast = useAdminToast();
   const [enquiries, setEnquiries] = useState<EnquiryDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<'ALL' | EnquiryType>('ALL');
@@ -104,13 +108,19 @@ export default function AdminEnquiriesPage() {
   }, [enquiries, typeFilter, statusFilter, search]);
 
   const updateStatus = async (id: string, status: EnquiryStatus) => {
-    await adminFetch(`/admin/enquiries/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    setEnquiries((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, status } : e)),
-    );
+    try {
+      await adminFetch(`/admin/enquiries/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      setEnquiries((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, status } : e)),
+      );
+      toast.success(`Status updated to ${status}.`);
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Status update failed.');
+    }
   };
 
   const saveNotes = async (id: string) => {
@@ -124,6 +134,10 @@ export default function AdminEnquiriesPage() {
       setEnquiries((prev) =>
         prev.map((e) => (e.id === id ? { ...e, adminNotes } : e)),
       );
+      toast.success('Internal notes saved.');
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save notes.');
     } finally {
       setSavingNoteId(null);
     }
@@ -132,8 +146,16 @@ export default function AdminEnquiriesPage() {
   const handleDelete = async (e: EnquiryDto) => {
     const code = e.orderCode || `PCH-${e.id.slice(0, 8).toUpperCase()}`;
     if (!confirm(`Delete enquiry ${code} from ${e.customerName}?`)) return;
-    await adminFetch(`/admin/enquiries/${e.id}`, { method: 'DELETE' });
-    setEnquiries((prev) => prev.filter((item) => item.id !== e.id));
+    try {
+      await adminFetch(`/admin/enquiries/${e.id}`, { method: 'DELETE' });
+      setEnquiries((prev) => prev.filter((item) => item.id !== e.id));
+      toast.success(`Deleted enquiry ${code}.`);
+      router.refresh();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to delete enquiry.',
+      );
+    }
   };
 
   const handleCopySummary = (e: EnquiryDto) => {

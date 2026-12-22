@@ -34,6 +34,24 @@ export class ProductEntity {
   @Column({ type: 'int', nullable: true })
   compareAtPriceNpr: number | null;
 
+  @Column({ type: 'varchar', default: 'ACTIVE' })
+  status: 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+
+  @Column({ type: 'varchar', nullable: true, default: 'NPR' })
+  currency: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  unit: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  tags: string[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  variantsJson: Array<{ name: string; values: string[] }> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  attributesJson: Array<{ key: string; value: string }> | null;
+
   @Column({ type: 'text', nullable: true })
   shortDescription: string | null;
 

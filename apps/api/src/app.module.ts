@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { CacheModule } from './cache/cache.module';
 import { CollectionsModule } from './collections/collections.module';
 import { ALL_ENTITIES } from './database/entities';
+import { SchemaSyncService } from './database/schema-sync.service';
 import { SeedService } from './database/seed.service';
 import { EnquiriesModule } from './enquiries/enquiries.module';
 import { HealthModule } from './health/health.module';
@@ -78,6 +79,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
   ],
   providers: [
+    SchemaSyncService,
     SeedService,
     {
       provide: APP_GUARD,

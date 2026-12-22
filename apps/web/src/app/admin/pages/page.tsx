@@ -1,12 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import type { CollageImageDto, PageContentDto, ReelItemDto } from '@pachyauri/types';
 import { Film, GripVertical, Plus, Trash2, Upload } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
 import { adminFetch } from '@/lib/admin-api';
 
 export default function AdminPagesPage() {
+  const router = useRouter();
+  const toast = useAdminToast();
   const [pages, setPages] = useState<PageContentDto[]>([]);
   const [activeSlug, setActiveSlug] = useState('craftsmanship');
   const [draft, setDraft] = useState<PageContentDto | null>(null);
@@ -93,8 +97,9 @@ export default function AdminPagesPage() {
       const next = [...(draft.reelsJson ?? [])];
       next[idx] = { ...next[idx], videoUrl: url };
       setDraft({ ...draft, reelsJson: next });
+      toast.success('Reel video uploaded.');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Video upload failed');
+      toast.error(err instanceof Error ? err.message : 'Video upload failed.');
     } finally {
       setUploadingReelIdx(null);
     }
@@ -125,8 +130,12 @@ export default function AdminPagesPage() {
       );
       setPages((prev) => prev.map((p) => (p.slug === updated.slug ? updated : p)));
       setSavedMsg(`Saved "${updated.title}" & refreshed storefront cache.`);
+      toast.success(`Saved "${updated.title}" & refreshed storefront.`);
+      router.refresh();
     } catch (err) {
-      setSavedMsg(err instanceof Error ? err.message : 'Save failed');
+      const msg = err instanceof Error ? err.message : 'Save failed';
+      setSavedMsg(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

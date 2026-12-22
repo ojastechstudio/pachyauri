@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import {
   ALL_PERMISSIONS_TRUE,
   DEFAULT_STORE_ADMIN_PERMISSIONS,
@@ -32,6 +34,8 @@ const EMPTY_USER_FORM: UserFormState = {
 };
 
 export default function AdminUsersPage() {
+  const router = useRouter();
+  const toast = useAdminToast();
   const [users, setUsers] = useState<AuthUserDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -129,9 +133,13 @@ export default function AdminUsersPage() {
         });
       }
       setShowModal(false);
+      toast.success(form.id ? 'Admin account updated.' : 'Admin account created.');
       await load();
+      router.refresh();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Save failed');
+      const msg = err instanceof Error ? err.message : 'Save failed';
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -141,9 +149,11 @@ export default function AdminUsersPage() {
     if (!confirm(`Delete admin account "${u.email}"?`)) return;
     try {
       await adminFetch(`/admin/users/${u.id}`, { method: 'DELETE' });
-      await load();
+      setUsers((prev) => prev.filter((item) => item.id !== u.id));
+      toast.success(`Deleted "${u.email}".`);
+      router.refresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : 'Delete failed.');
     }
   };
 
