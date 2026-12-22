@@ -22,16 +22,21 @@ export class MediaService {
       .get<string>('API_PUBLIC_URL', 'http://localhost:4000')
       .replace(/\/$/, '');
     this.uploadDir = path.resolve(process.cwd(), 'uploads');
-
-    if (!fs.existsSync(this.uploadDir)) {
-      fs.mkdirSync(this.uploadDir, { recursive: true });
-    }
-
     if (cloudName && apiKey && apiSecret) {
       cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
       this.useCloudinary = true;
       this.logger.log('Media storage initialized with Cloudinary.');
     } else {
+      if (this.config.get<string>('VERCEL') === '1') {
+        throw new Error(
+          'Cloudinary credentials are required when deploying on Vercel.',
+        );
+      }
+
+      this.uploadDir = path.resolve(process.cwd(), 'uploads');
+      if (!fs.existsSync(this.uploadDir)) {
+        fs.mkdirSync(this.uploadDir, { recursive: true });
+      }
       this.useCloudinary = false;
       this.logger.warn(
         'Cloudinary credentials missing; using local /uploads fallback.',

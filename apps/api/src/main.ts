@@ -56,9 +56,11 @@ async function bootstrap() {
     }),
   );
 
-  app.useStaticAssets(path.resolve(process.cwd(), 'uploads'), {
-    prefix: '/uploads',
-  });
+  if (process.env.VERCEL !== '1') {
+    app.useStaticAssets(path.resolve(process.cwd(), 'uploads'), {
+      prefix: '/uploads',
+    });
+  }
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Pachhyauri API')

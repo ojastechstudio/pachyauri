@@ -22,6 +22,13 @@ export class CacheService implements OnModuleDestroy {
       this.provider = 'upstash';
       this.logger.log('Cache initialized using Upstash Redis REST.');
     } else if (redisUrl) {
+      if (this.config.get<string>('VERCEL') === '1') {
+        this.provider = 'none';
+        this.logger.warn(
+          'REDIS_URL is not used on Vercel; configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.',
+        );
+        return;
+      }
       this.ioredis = new IORedis(redisUrl, {
         maxRetriesPerRequest: 2,
         lazyConnect: true,

@@ -38,7 +38,10 @@ import { UsersModule } from './users/users.module';
           'postgresql://pachyauri:pachyauri_secret@localhost:5432/pachyauri',
         );
         const useSsl = config.get<string>('DATABASE_SSL', 'false') === 'true';
-        const synchronize = config.get<string>('DATABASE_SYNC', 'true') !== 'false';
+        const isVercel = config.get<string>('VERCEL') === '1';
+        const synchronize = isVercel
+          ? false
+          : config.get<string>('DATABASE_SYNC', 'true') !== 'false';
 
         return {
           type: 'postgres' as const,
@@ -46,8 +49,17 @@ import { UsersModule } from './users/users.module';
           entities: ALL_ENTITIES,
           synchronize,
           ssl: useSsl ? { rejectUnauthorized: false } : false,
-          retryAttempts: 8,
-          retryDelay: 2500,
+          retryAttempts: isVercel ? 3 : 8,
+          retryDelay: isVercel ? 500 : 2500,
+          extra: isVercel
+            ? {
+                max: 1,
+                idleTimeoutMillis: 30000,
+                connectionTimeoutMillis: 10000,
+                keepAlive: true,
+                keepAliveInitialDelayMillis: 10000,
+              }
+            : undefined,
         };
       },
     }),

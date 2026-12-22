@@ -89,7 +89,10 @@ export class SeedService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap() {
-    const shouldSeed = this.config.get<string>('SEED_DATABASE', 'true') !== 'false';
+    const isVercel = this.config.get<string>('VERCEL') === '1';
+    const shouldSeed = isVercel
+      ? false
+      : this.config.get<string>('SEED_DATABASE', 'true') !== 'false';
     if (!shouldSeed) {
       this.logger.log('SEED_DATABASE=false, skipping seed.');
       return;
