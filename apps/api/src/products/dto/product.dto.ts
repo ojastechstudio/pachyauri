@@ -1,0 +1,134 @@
+import { PartialType } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+export class ProductImageInputDto {
+  @IsString()
+  url: string;
+
+  @IsOptional()
+  @IsString()
+  cloudinaryPublicId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  altText?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  displayOrder?: number;
+}
+
+export class CreateProductDto {
+  @IsString()
+  slug: string;
+
+  @IsString()
+  sku: string;
+
+  @IsString()
+  name: string;
+
+  @IsOptional()
+  @IsString()
+  nameNp?: string | null;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  priceNpr: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  compareAtPriceNpr?: number | null;
+
+  @IsOptional()
+  @IsString()
+  shortDescription?: string | null;
+
+  @IsOptional()
+  @IsString()
+  description?: string | null;
+
+  @IsOptional()
+  @IsString()
+  material?: string | null;
+
+  @IsOptional()
+  @IsString()
+  dimensions?: string | null;
+
+  @IsOptional()
+  @IsString()
+  origin?: string | null;
+
+  @IsOptional()
+  @IsString()
+  careInstructions?: string | null;
+
+  @IsOptional()
+  @IsString()
+  colorway?: string | null;
+
+  @IsOptional()
+  @IsString()
+  editionBadge?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isSignature?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isCurated?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  stockCount?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  displayOrder?: number;
+
+  @IsOptional()
+  @IsString()
+  collectionId?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductImageInputDto)
+  images?: ProductImageInputDto[];
+
+  @IsOptional()
+  @IsString()
+  metaTitle?: string | null;
+
+  @IsOptional()
+  @IsString()
+  metaDescription?: string | null;
+
+  @IsOptional()
+  @IsString()
+  ogImageUrl?: string | null;
+}
+
+export class UpdateProductDto extends PartialType(CreateProductDto) {}

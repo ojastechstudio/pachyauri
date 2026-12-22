@@ -1,0 +1,35 @@
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 06:00 UTC to prevent Supabase free-tier inactivity pause
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase keep_alive_pings table
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_KEY secret is not configured. Skipping."
+            exit 0
+          fi
+
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          HTTP_STATUS=$(curl -sS -o /tmp/supabase_response.txt -w "%{http_code}" \
+            -X GET "${SUPABASE_URL}/rest/v1/keep_alive_pings?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Content-Type: application/json")
+
+          echo "Supabase GET status: ${HTTP_STATUS} at ${TIMESTAMP}"
+          cat /tmp/supabase_response.txt
+
+          if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+            echo "Failed to ping Supabase!"
+            exit 1
+          fi

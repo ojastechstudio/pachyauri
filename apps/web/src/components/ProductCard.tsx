@@ -1,0 +1,105 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  calculateDiscountPercent,
+  formatNpr,
+  optimizeImageUrl,
+  type ProductDto,
+} from '@pachyauri/types';
+import { ShoppingBag } from 'lucide-react';
+import { useBag } from './BagProvider';
+
+export function ProductCard({
+  product,
+  variant = 'signature',
+  className = '',
+}: {
+  product: ProductDto;
+  variant?: 'signature' | 'curated';
+  className?: string;
+}) {
+  const { addItem, openQuickOrder, siteCopy } = useBag();
+  const imageUrl =
+    product.images?.[0]?.url ||
+    'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=900&q=80';
+  const discountPercent = calculateDiscountPercent(
+    product.priceNpr,
+    product.compareAtPriceNpr,
+  );
+
+  return (
+    <article
+      className={`group flex h-full flex-col border border-stone-border bg-white transition duration-300 hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-md ${className}`}
+    >
+      <Link
+        href={`/products/${product.slug}`}
+        className={`relative block overflow-hidden bg-stone-linen ${
+          variant === 'curated'
+            ? 'aspect-[4/4.2]'
+            : 'aspect-[4/4.1] sm:aspect-[4/3.6]'
+        }`}
+      >
+        <img
+          src={optimizeImageUrl(imageUrl, 700)}
+          alt={product.images?.[0]?.altText || product.name}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
+        />
+
+        {product.editionBadge ? (
+          <span className="absolute left-2 top-2 bg-brand px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-[0.12em] text-ivory sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[9px] sm:tracking-[0.16em]">
+            {product.editionBadge}
+          </span>
+        ) : null}
+
+        {discountPercent > 0 ? (
+          <span className="absolute right-2 top-2 bg-espresso/90 px-1.5 py-0.5 text-[8px] font-medium tracking-[0.1em] text-gold-soft sm:right-3 sm:top-3 sm:px-2 sm:text-[9px] sm:tracking-[0.12em]">
+            -{discountPercent}%
+          </span>
+        ) : null}
+      </Link>
+
+      <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
+        <div>
+          <Link href={`/products/${product.slug}`}>
+            <h3 className="truncate font-serif text-[15px] font-normal leading-snug text-espresso transition group-hover:text-brand sm:text-[20px]">
+              {product.name}
+            </h3>
+          </Link>
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5 sm:mt-1 sm:gap-2">
+            <span className="text-[11px] font-semibold text-brand sm:text-xs">
+              {formatNpr(product.priceNpr)}
+            </span>
+            {product.compareAtPriceNpr && product.compareAtPriceNpr > product.priceNpr ? (
+              <span className="text-[10px] text-stone-muted line-through sm:text-[11px]">
+                {formatNpr(product.compareAtPriceNpr)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-1.5 border-t border-stone-border/60 pt-2 sm:mt-3.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => openQuickOrder(product)}
+            className="flex-1 bg-brand px-2 py-2 text-[10px] font-medium uppercase tracking-[0.08em] text-ivory transition hover:bg-brand-dark sm:px-3 sm:text-[11px] sm:tracking-[0.14em]"
+          >
+            {siteCopy.orderNowLabel || 'Order Now'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => addItem(product, 1)}
+            aria-label={`${siteCopy.addToCartLabel || 'Add to Cart'}: ${product.name}`}
+            title={siteCopy.addToCartLabel || 'Add to Cart'}
+            className="flex h-[32px] w-[32px] flex-shrink-0 items-center justify-center border border-stone-border text-espresso transition hover:border-brand hover:bg-brand hover:text-ivory sm:h-[34px] sm:w-[38px]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

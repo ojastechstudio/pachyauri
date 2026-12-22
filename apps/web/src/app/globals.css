@@ -1,0 +1,216 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf7f4;
+    color: #1c1110;
+  }
+
+  body {
+    font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: #faf7f4;
+    color: #1c1110;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+.editorial-divider {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.editorial-divider::before,
+.editorial-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #ddd4cb;
+}
+
+.editorial-divider-dark::before,
+.editorial-divider-dark::after {
+  background-color: rgba(184, 155, 114, 0.35);
+}
+
+/* Rich text styling (for inline CMS content, descriptions, colors, & resized photos) */
+.rich-text-content h2 {
+  font-family: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-weight: 400;
+}
+
+.rich-text-content h3 {
+  font-family: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 400;
+}
+
+.rich-text-content p {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.75;
+}
+
+.rich-text-content ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.rich-text-content ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.rich-text-content li {
+  margin: 0.3rem 0;
+}
+
+.rich-text-content a {
+  color: #7d1010;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rich-text-content img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #ddd4cb;
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(28, 17, 16, 0.08);
+  transition: transform 0.5s ease;
+}
+
+.rich-text-content img:hover {
+  transform: scale(1.015);
+}
+
+.rich-text-content blockquote {
+  border-left: 2px solid #7d1010;
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+  font-style: italic;
+  color: #5c5048;
+}
+
+.rich-text-inline p {
+  margin: 0;
+}
+
+/* Smooth Editorial Animations */
+@keyframes softFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroTextRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    letter-spacing: 0.015em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: -0.01em;
+  }
+}
+
+@keyframes kenBurnsSlow {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes shimmerLine {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-soft-fade {
+  animation: softFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-rise {
+  animation: heroTextRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 6.5s ease-out both;
+}
+
+.animate-shimmer-line {
+  animation: shimmerLine 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll reveal helper */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hide scrollbars cleanly on mobile horizontal snap carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

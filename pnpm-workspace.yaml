@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+strictDepBuilds: false
+ignoredBuiltDependencies:
+  - "@scarf/scarf"
+
+

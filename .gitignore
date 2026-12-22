@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+out
+.turbo
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.env.production
+.env.production.backend
+.env.production.frontend
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
