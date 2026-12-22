@@ -11,7 +11,7 @@ import { ProductGallery } from '@/components/ProductGallery';
 import { RichTextRenderer } from '@/components/RichTextRenderer';
 import { fetchProductBySlug, getSiteUrl } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

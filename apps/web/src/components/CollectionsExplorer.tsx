@@ -19,6 +19,31 @@ import { ProductCard } from './ProductCard';
 import { getPublicApiBase } from '@/lib/api';
 
 const PAGE_SIZE = 20;
+const COLLECTION_QUERY_CACHE = new Map<
+  string,
+  { data: PaginatedResponse<ProductDto>; ts: number }
+>();
+const CACHE_TTL_MS = 60_000;
+
+function buildQueryParams(opts: {
+  collection: string;
+  signature: boolean;
+  curated: boolean;
+  priceSort: string;
+  dateSort: string;
+  search: string;
+  page: number;
+}): URLSearchParams {
+  const qs = new URLSearchParams();
+  if (opts.collection) qs.set('collection', opts.collection);
+  if (opts.signature) qs.set('signature', 'true');
+  if (opts.curated) qs.set('curated', 'true');
+  if (opts.priceSort) qs.set('priceSort', opts.priceSort);
+  if (opts.dateSort) qs.set('dateSort', opts.dateSort);
+  if (opts.search.trim()) qs.set('search', opts.search.trim());
+  if (opts.page > 1) qs.set('page', String(opts.page));
+  return qs;
+}
 
 export function CollectionsExplorer({
   initialData,
@@ -57,7 +82,48 @@ export function CollectionsExplorer({
   const [dateSort, setDateSort] = useState(initialDateSort);
   const [search, setSearch] = useState(initialSearch);
   const [loading, setLoading] = useState(false);
-  const [didMount, setDidMount] = useState(false);
+
+  const initialKey = buildQueryParams({
+    collection: initialCollection,
+    signature: initialSignature,
+    curated: initialCurated,
+    priceSort: initialPriceSort,
+    dateSort: initialDateSort,
+    search: initialSearch,
+    page: initialData.page,
+  }).toString();
+
+  const lastFetchedKeyRef = useRef<string>(initialKey);
+  const lastSearchRef = useRef<string>(initialSearch);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Seed module cache with SSR-provided initialData so revisiting is instant
+  useEffect(() => {
+    const key = buildQueryParams({
+      collection: initialCollection,
+      signature: initialSignature,
+      curated: initialCurated,
+      priceSort: initialPriceSort,
+      dateSort: initialDateSort,
+      search: initialSearch,
+      page: initialData.page,
+    }).toString();
+    COLLECTION_QUERY_CACHE.set(key, { data: initialData, ts: Date.now() });
+    lastFetchedKeyRef.current = key;
+    lastSearchRef.current = initialSearch;
+    setProducts(initialData.items);
+    setTotal(initialData.total);
+    setPage(initialData.page);
+    setTotalPages(initialData.totalPages);
+  }, [
+    initialData,
+    initialCollection,
+    initialSignature,
+    initialCurated,
+    initialPriceSort,
+    initialDateSort,
+    initialSearch,
+  ]);
 
   // Horizontal filter bar scroll indicators (< / >) on mobile
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -91,33 +157,57 @@ export function CollectionsExplorer({
     const sig = searchParams.get('signature') === 'true';
     const cur = searchParams.get('curated') === 'true';
     const pg = Math.max(1, Number(searchParams.get('page')) || 1);
-    setSelectedCategory(col);
-    setPriceSort(pSort);
-    setDateSort(dSort);
-    setSearch(q);
-    setOnlySignature(sig);
-    setOnlyCurated(cur);
-    setPage(pg);
+
+    setSelectedCategory((prev) => (prev === col ? prev : col));
+    setPriceSort((prev) => (prev === pSort ? prev : pSort));
+    setDateSort((prev) => (prev === dSort ? prev : dSort));
+    setSearch((prev) => (prev === q ? prev : q));
+    setOnlySignature((prev) => (prev === sig ? prev : sig));
+    setOnlyCurated((prev) => (prev === cur ? prev : cur));
+    setPage((prev) => (prev === pg ? prev : pg));
   }, [searchParams]);
 
-  // Fetch paginated products on filter/sort/search/page change
+  // Fetch paginated products on filter/sort/search/page change with client cache
   useEffect(() => {
-    if (!didMount) {
-      setDidMount(true);
+    const qs = buildQueryParams({
+      collection: selectedCategory,
+      signature: onlySignature,
+      curated: onlyCurated,
+      priceSort,
+      dateSort,
+      search,
+      page,
+    });
+    const currentKey = qs.toString();
+
+    if (currentKey === lastFetchedKeyRef.current) {
+      lastSearchRef.current = search;
       return;
     }
 
-    const timer = setTimeout(async () => {
-      const qs = new URLSearchParams();
-      if (selectedCategory) qs.set('collection', selectedCategory);
-      if (onlySignature) qs.set('signature', 'true');
-      if (onlyCurated) qs.set('curated', 'true');
-      if (priceSort) qs.set('priceSort', priceSort);
-      if (dateSort) qs.set('dateSort', dateSort);
-      if (search.trim()) qs.set('search', search.trim());
-      if (page > 1) qs.set('page', String(page));
+    const nextUrl = currentKey ? `${basePath}?${currentKey}` : basePath;
+    const cached = COLLECTION_QUERY_CACHE.get(currentKey);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+      abortControllerRef.current?.abort();
+      setProducts(cached.data.items);
+      setTotal(cached.data.total);
+      setTotalPages(cached.data.totalPages);
+      setLoading(false);
+      lastFetchedKeyRef.current = currentKey;
+      lastSearchRef.current = search;
+      router.replace(nextUrl, { scroll: false });
+      return;
+    }
 
-      const nextUrl = qs.toString() ? `${basePath}?${qs.toString()}` : basePath;
+    const searchChanged = search !== lastSearchRef.current;
+    lastSearchRef.current = search;
+    const delayMs = searchChanged ? 200 : 0;
+
+    const timer = setTimeout(async () => {
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
       router.replace(nextUrl, { scroll: false });
 
       const apiQs = new URLSearchParams(qs);
@@ -128,18 +218,26 @@ export function CollectionsExplorer({
       try {
         const res = await fetch(
           `${getPublicApiBase()}/products/paginated?${apiQs.toString()}`,
-          { cache: 'no-store' },
+          { signal: controller.signal },
         );
         if (res.ok) {
           const data = (await res.json()) as PaginatedResponse<ProductDto>;
+          COLLECTION_QUERY_CACHE.set(currentKey, { data, ts: Date.now() });
+          lastFetchedKeyRef.current = currentKey;
           setProducts(data.items);
           setTotal(data.total);
           setTotalPages(data.totalPages);
         }
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          // Keep current products visible on transient network errors
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    }, 240);
+    }, delayMs);
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -366,8 +464,8 @@ export function CollectionsExplorer({
         ) : null}
       </div>
 
-      {/* Product Grid with Loading Skeletons */}
-      {loading ? (
+      {/* Product Grid — keep loaded products visible while updating to avoid flashes */}
+      {loading && products.length === 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div
@@ -398,7 +496,11 @@ export function CollectionsExplorer({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+        <div
+          className={`grid grid-cols-2 gap-3 transition-opacity duration-150 sm:gap-6 lg:grid-cols-3 ${
+            loading ? 'pointer-events-none opacity-60' : 'opacity-100'
+          }`}
+        >
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

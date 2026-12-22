@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { JourneyPage } from '@/components/JourneyPage';
 import { fetchPageBySlug } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await fetchPageBySlug('craftsmanship');

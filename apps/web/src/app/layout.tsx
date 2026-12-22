@@ -9,7 +9,7 @@ import { StorefrontShell } from '@/components/StorefrontShell';
 import { fetchSiteConfig, getSiteUrl } from '@/lib/api';
 import './globals.css';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],

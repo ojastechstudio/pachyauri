@@ -18,7 +18,13 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { ADMIN_TOKEN_KEY, adminFetch, getAdminToken } from '@/lib/admin-api';
+import {
+  ADMIN_TOKEN_KEY,
+  ADMIN_USER_KEY,
+  adminFetch,
+  clearAdminCache,
+  getAdminToken,
+} from '@/lib/admin-api';
 
 interface AdminNavItem {
   href: string;
@@ -60,17 +66,32 @@ export default function AdminLayout({
 
     const token = getAdminToken();
     if (!token) {
+      sessionStorage.removeItem(ADMIN_USER_KEY);
       router.replace('/admin/login');
       return;
+    }
+
+    // Hydrate cached admin user immediately to avoid blocking navigation
+    try {
+      const cachedRaw = sessionStorage.getItem(ADMIN_USER_KEY);
+      if (cachedRaw) {
+        setUser(JSON.parse(cachedRaw) as AuthUserDto);
+        setReady(true);
+      }
+    } catch {
+      sessionStorage.removeItem(ADMIN_USER_KEY);
     }
 
     adminFetch<AuthUserDto>('/auth/me')
       .then((me) => {
         setUser(me);
+        sessionStorage.setItem(ADMIN_USER_KEY, JSON.stringify(me));
         setReady(true);
       })
       .catch(() => {
         localStorage.removeItem(ADMIN_TOKEN_KEY);
+        sessionStorage.removeItem(ADMIN_USER_KEY);
+        clearAdminCache();
         router.replace('/admin/login');
       });
   }, [isLoginPage, router]);
@@ -99,6 +120,8 @@ export default function AdminLayout({
 
   const handleLogout = () => {
     localStorage.removeItem(ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(ADMIN_USER_KEY);
+    clearAdminCache();
     setUser(null);
     router.replace('/admin/login');
   };

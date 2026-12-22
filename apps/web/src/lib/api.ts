@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import {
   DEFAULT_SITE_COPY,
   type CollectionDto,
@@ -37,10 +38,13 @@ export function resolveSiteCopy(siteConfig?: SiteConfigDto | null): SiteCopyDto 
   };
 }
 
-async function serverFetch<T>(path: string): Promise<T> {
+async function serverFetch<T>(
+  path: string,
+  tags: string[] = ['storefront'],
+): Promise<T> {
   const url = `${getServerApiBase()}${path}`;
   const res = await fetch(url, {
-    cache: 'no-store',
+    next: { revalidate: 60, tags: Array.from(new Set(['storefront', ...tags])) },
     headers: { Accept: 'application/json' },
   });
   if (!res.ok) {
@@ -71,42 +75,52 @@ export const FALLBACK_SITE_CONFIG: SiteConfigDto = {
   updatedAt: new Date().toISOString(),
 };
 
-export async function fetchSiteConfig(): Promise<SiteConfigDto> {
+export const fetchSiteConfig = cache(async (): Promise<SiteConfigDto> => {
   try {
-    const data = await serverFetch<SiteConfigDto | null>('/site-config');
+    const data = await serverFetch<SiteConfigDto | null>('/site-config', [
+      'site-config',
+    ]);
     return data ?? FALLBACK_SITE_CONFIG;
   } catch {
     return FALLBACK_SITE_CONFIG;
   }
-}
+});
 
-export async function fetchHome(): Promise<HomePayloadDto | null> {
+export const fetchHome = cache(async (): Promise<HomePayloadDto | null> => {
   try {
-    return await serverFetch<HomePayloadDto>('/home');
+    return await serverFetch<HomePayloadDto>('/home', [
+      'home',
+      'products',
+      'collections',
+      'site-config',
+    ]);
   } catch {
     return null;
   }
-}
+});
 
-export async function fetchCollections(): Promise<CollectionDto[]> {
+export const fetchCollections = cache(async (): Promise<CollectionDto[]> => {
   try {
-    return await serverFetch<CollectionDto[]>('/collections');
+    return await serverFetch<CollectionDto[]>('/collections', ['collections']);
   } catch {
     return [];
   }
-}
+});
 
-export async function fetchCollectionBySlug(
-  slug: string,
-): Promise<(CollectionDto & { products: ProductDto[] }) | null> {
-  try {
-    return await serverFetch<CollectionDto & { products: ProductDto[] }>(
-      `/collections/${encodeURIComponent(slug)}`,
-    );
-  } catch {
-    return null;
-  }
-}
+export const fetchCollectionBySlug = cache(
+  async (
+    slug: string,
+  ): Promise<(CollectionDto & { products: ProductDto[] }) | null> => {
+    try {
+      return await serverFetch<CollectionDto & { products: ProductDto[] }>(
+        `/collections/${encodeURIComponent(slug)}`,
+        ['collections', 'products'],
+      );
+    } catch {
+      return null;
+    }
+  },
+);
 
 export async function fetchProducts(params?: {
   collection?: string;
@@ -127,7 +141,7 @@ export async function fetchProducts(params?: {
     if (params?.priceSort) qs.set('priceSort', params.priceSort);
     if (params?.dateSort) qs.set('dateSort', params.dateSort);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return await serverFetch<ProductDto[]>(`/products${suffix}`);
+    return await serverFetch<ProductDto[]>(`/products${suffix}`, ['products']);
   } catch {
     return [];
   }
@@ -157,28 +171,37 @@ export async function fetchProductsPaginated(params?: {
     qs.set('limit', String(limit));
     return await serverFetch<PaginatedResponse<ProductDto>>(
       `/products/paginated?${qs.toString()}`,
+      ['products'],
     );
   } catch {
     return { items: [], total: 0, page, limit, totalPages: 1 };
   }
 }
 
-export async function fetchProductBySlug(
-  slug: string,
-): Promise<(ProductDto & { related: ProductDto[] }) | null> {
-  try {
-    return await serverFetch<ProductDto & { related: ProductDto[] }>(
-      `/products/${encodeURIComponent(slug)}`,
-    );
-  } catch {
-    return null;
-  }
-}
+export const fetchProductBySlug = cache(
+  async (
+    slug: string,
+  ): Promise<(ProductDto & { related: ProductDto[] }) | null> => {
+    try {
+      return await serverFetch<ProductDto & { related: ProductDto[] }>(
+        `/products/${encodeURIComponent(slug)}`,
+        ['products'],
+      );
+    } catch {
+      return null;
+    }
+  },
+);
 
-export async function fetchPageBySlug(slug: string): Promise<PageContentDto | null> {
-  try {
-    return await serverFetch<PageContentDto>(`/pages/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
-  }
-}
+export const fetchPageBySlug = cache(
+  async (slug: string): Promise<PageContentDto | null> => {
+    try {
+      return await serverFetch<PageContentDto>(
+        `/pages/${encodeURIComponent(slug)}`,
+        ['pages'],
+      );
+    } catch {
+      return null;
+    }
+  },
+);
