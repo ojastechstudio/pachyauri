@@ -26,7 +26,7 @@ export class ProductsService {
     @InjectRepository(ProductImageEntity)
     private readonly imageRepo: Repository<ProductImageEntity>,
     private readonly cache: CacheService,
-  ) {}
+  ) { }
 
   private applyFiltersAndSorting(qb: ReturnType<Repository<ProductEntity>['createQueryBuilder']>, query: ProductQuery) {
     let hasOrder = false;
@@ -159,6 +159,24 @@ export class ProductsService {
     });
   }
 
+  private normalizeColors(
+    colors?: Array<{ name: string; hex: string }> | null,
+  ): Array<{ name: string; hex: string }> | null {
+    if (!Array.isArray(colors)) return null;
+    const hexRe = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
+    const cleaned = colors
+      .map((c) => {
+        const rawHex = String(c.hex || '').trim();
+        const prefixed = rawHex.startsWith('#') ? rawHex : `#${rawHex}`;
+        return {
+          name: String(c.name || '').trim(),
+          hex: prefixed.toUpperCase(),
+        };
+      })
+      .filter((c) => c.name && hexRe.test(c.hex));
+    return cleaned.length > 0 ? cleaned : null;
+  }
+
   private normalizeTags(tags?: string[] | null): string[] | null {
     if (!Array.isArray(tags)) return null;
     const cleaned = Array.from(
@@ -215,6 +233,7 @@ export class ProductsService {
       currency: rest.currency?.trim() || 'NPR',
       unit: rest.unit?.trim() || null,
       tags: this.normalizeTags(rest.tags),
+      colorsJson: this.normalizeColors(rest.colorsJson),
       variantsJson: this.normalizeVariants(rest.variantsJson),
       attributesJson: this.normalizeAttributes(rest.attributesJson),
       compareAtPriceNpr:
@@ -272,6 +291,9 @@ export class ProductsService {
       ...(rest.tags !== undefined
         ? { tags: this.normalizeTags(rest.tags) }
         : {}),
+      ...(rest.colorsJson !== undefined
+        ? { colorsJson: this.normalizeColors(rest.colorsJson) }
+        : {}),
       ...(rest.variantsJson !== undefined
         ? { variantsJson: this.normalizeVariants(rest.variantsJson) }
         : {}),
@@ -280,11 +302,11 @@ export class ProductsService {
         : {}),
       ...(rest.compareAtPriceNpr !== undefined
         ? {
-            compareAtPriceNpr:
-              rest.compareAtPriceNpr && rest.compareAtPriceNpr > 0
-                ? rest.compareAtPriceNpr
-                : null,
-          }
+          compareAtPriceNpr:
+            rest.compareAtPriceNpr && rest.compareAtPriceNpr > 0
+              ? rest.compareAtPriceNpr
+              : null,
+        }
         : {}),
       ...(rest.collectionId !== undefined
         ? { collectionId: rest.collectionId || null }

@@ -191,8 +191,8 @@ export class SeedService implements OnApplicationBootstrap {
         brandNameNp: 'पछ्यौरी',
         taglineEn: 'The warm heart.',
         taglineNp: 'न्यानो स्पर्श..',
-        logoEnglishUrl: '/images/logo_english.jpeg',
-        logoNepaliUrl: '/images/logo_nepali.jpeg',
+        logoEnglishUrl: '/images/logo-wide-en-white.png',
+        logoNepaliUrl: '/images/logo-wide-np-white.png',
         whatsappNumber,
         contactEmail: 'care@pachyauri.com',
         contactPhone: '+977 980-0000000',
@@ -730,7 +730,7 @@ export class SeedService implements OnApplicationBootstrap {
             title: 'From Raw Fibre to Handloom',
             videoUrl: '',
             thumbnailUrl: SEED_IMAGES.colPashmina,
-            caption: 'Upload your Instagram/MP4 reel from Admin → Pages → Craftsmanship.',
+            caption: null,
           },
           {
             title: 'Hand-Twisting the Fringe',
@@ -761,7 +761,7 @@ export class SeedService implements OnApplicationBootstrap {
             title: 'Inside Our Kathmandu Atelier',
             videoUrl: '',
             thumbnailUrl: SEED_IMAGES.heroLeft,
-            caption: 'Add your brand story reel from Admin → Pages → Our Story.',
+            caption: null,
           },
           {
             title: 'Gifting a Pachhyauri',

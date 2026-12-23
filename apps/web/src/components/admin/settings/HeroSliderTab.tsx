@@ -175,7 +175,7 @@ export function HeroSliderTab({
                   <div className="h-20 w-16 border border-stone-border bg-stone-linen" />
                 )}
               </div>
-              <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
                   value={slide.title}
                   placeholder="Slide Title"
@@ -184,7 +184,7 @@ export function HeroSliderTab({
                     next[idx] = { ...next[idx], title: e.target.value };
                     onSlidesChange(next);
                   }}
-                  className="border border-stone-border bg-white px-2.5 py-1.5"
+                  className="min-w-0 border border-stone-border bg-white px-2.5 py-1.5 focus:border-brand focus:outline-none"
                 />
                 <input
                   value={slide.href || ''}
@@ -194,7 +194,7 @@ export function HeroSliderTab({
                     next[idx] = { ...next[idx], href: e.target.value };
                     onSlidesChange(next);
                   }}
-                  className="border border-stone-border bg-white px-2.5 py-1.5"
+                  className="min-w-0 border border-stone-border bg-white px-2.5 py-1.5 focus:border-brand focus:outline-none"
                 />
                 <input
                   value={slide.subtitle || ''}
@@ -204,9 +204,9 @@ export function HeroSliderTab({
                     next[idx] = { ...next[idx], subtitle: e.target.value };
                     onSlidesChange(next);
                   }}
-                  className="border border-stone-border bg-white px-2.5 py-1.5 sm:col-span-2"
+                  className="min-w-0 border border-stone-border bg-white px-2.5 py-1.5 focus:border-brand focus:outline-none sm:col-span-2"
                 />
-                <div className="flex gap-2 sm:col-span-2">
+                <div className="flex min-w-0 gap-2 sm:col-span-2">
                   <input
                     value={slide.imageUrl}
                     placeholder="Portrait Image URL"
@@ -215,7 +215,7 @@ export function HeroSliderTab({
                       next[idx] = { ...next[idx], imageUrl: e.target.value };
                       onSlidesChange(next);
                     }}
-                    className="flex-1 border border-stone-border bg-white px-2.5 py-1.5"
+                    className="min-w-0 flex-1 border border-stone-border bg-white px-2.5 py-1.5 focus:border-brand focus:outline-none"
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1 border border-brand px-2.5 py-1.5 text-brand hover:bg-brand hover:text-ivory">
                     <Upload className="h-3 w-3" />

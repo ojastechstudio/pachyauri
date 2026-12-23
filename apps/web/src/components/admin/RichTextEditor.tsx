@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Color from '@tiptap/extension-color';
@@ -58,9 +58,36 @@ export function RichTextEditor({
   darkPreview?: boolean;
 }) {
   const [showColors, setShowColors] = useState(false);
+  const colorPopoverRef = useRef<HTMLDivElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [showInsertPhoto, setShowInsertPhoto] = useState(false);
+  const [draftPhotoUrl, setDraftPhotoUrl] = useState('');
+  const [draftPhotoAlt, setDraftPhotoAlt] = useState('');
+  const [draftPhotoWidth, setDraftPhotoWidth] = useState('75%');
+  const [draftPhotoAlign, setDraftPhotoAlign] = useState<'left' | 'center' | 'right'>('center');
   const [selectedWidth, setSelectedWidth] = useState('75%');
   const [selectedAlign, setSelectedAlign] = useState<'center' | 'left' | 'right'>('center');
+
+  useEffect(() => {
+    if (!showColors) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        colorPopoverRef.current &&
+        !colorPopoverRef.current.contains(e.target as Node)
+      ) {
+        setShowColors(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowColors(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showColors]);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -86,6 +113,20 @@ export function RichTextEditor({
     onUpdate: ({ editor: ed }) => {
       onChange(ed.getHTML());
     },
+    onSelectionUpdate: ({ editor: ed }) => {
+      if (ed.isActive('image')) {
+        const styleAttr = String(ed.getAttributes('image').style || '');
+        const wMatch = styleAttr.match(/width:\s*([0-9]+%)/i);
+        if (wMatch) setSelectedWidth(wMatch[1]);
+        if (/margin:\s*[^;]*auto\s+[^;]*0;/i.test(styleAttr)) {
+          setSelectedAlign('left');
+        } else if (/margin:\s*[^;]*0\s+[^;]*auto;/i.test(styleAttr)) {
+          setSelectedAlign('right');
+        } else {
+          setSelectedAlign('center');
+        }
+      }
+    },
   });
 
   useEffect(() => {
@@ -109,20 +150,24 @@ export function RichTextEditor({
     setShowColors(false);
   };
 
-  const applyImageStyle = (width: string, align: 'left' | 'center' | 'right') => {
-    setSelectedWidth(width);
-    setSelectedAlign(align);
+  const buildImageStyle = (width: string, align: 'left' | 'center' | 'right') => {
     const marginStyle =
       align === 'left'
         ? 'margin: 1rem auto 1rem 0;'
         : align === 'right'
           ? 'margin: 1rem 0 1rem auto;'
           : 'margin: 1.25rem auto;';
+    return `width: ${width}; ${marginStyle} display: block;`;
+  };
+
+  const applyImageStyle = (width: string, align: 'left' | 'center' | 'right') => {
+    setSelectedWidth(width);
+    setSelectedAlign(align);
     editor
       .chain()
       .focus()
       .updateAttributes('image', {
-        style: `width: ${width}; ${marginStyle} display: block;`,
+        style: buildImageStyle(width, align),
       })
       .run();
   };
@@ -136,14 +181,8 @@ export function RichTextEditor({
         method: 'POST',
         body: fd,
       });
-      editor
-        .chain()
-        .focus()
-        .setImage({
-          src: uploaded.url,
-          alt: file.name,
-        })
-        .run();
+      setDraftPhotoUrl(uploaded.url);
+      if (!draftPhotoAlt) setDraftPhotoAlt(file.name.replace(/\.[^.]+$/, ''));
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Image upload failed');
     } finally {
@@ -151,10 +190,24 @@ export function RichTextEditor({
     }
   };
 
-  const insertImageUrl = () => {
-    const url = prompt('Paste image URL:');
+  const confirmInsertPhoto = () => {
+    const url = draftPhotoUrl.trim();
     if (!url) return;
-    editor.chain().focus().setImage({ src: url }).run();
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'image',
+        attrs: {
+          src: url,
+          alt: draftPhotoAlt.trim() || undefined,
+          style: buildImageStyle(draftPhotoWidth, draftPhotoAlign),
+        },
+      })
+      .run();
+    setDraftPhotoUrl('');
+    setDraftPhotoAlt('');
+    setShowInsertPhoto(false);
   };
 
   const setLink = () => {
@@ -283,11 +336,11 @@ export function RichTextEditor({
         </button>
 
         {/* Website Brand Color Picker */}
-        <div className="relative">
+        <div className="relative" ref={colorPopoverRef}>
           <button
             type="button"
             onClick={() => setShowColors((v) => !v)}
-            className="inline-flex h-7 items-center gap-1 rounded-sm border border-stone-border bg-white px-2 text-[10px] font-medium text-espresso hover:border-brand"
+            className="inline-flex h-7 items-center gap-1 rounded-sm border border-stone-border bg-white px-2 text-[10px] font-medium text-espresso transition hover:border-brand focus:border-brand focus:outline-none"
             title="Website Colors"
           >
             <Palette className="h-3.5 w-3.5 text-brand" />
@@ -295,7 +348,7 @@ export function RichTextEditor({
           </button>
 
           {showColors ? (
-            <div className="absolute left-0 top-8 z-30 w-64 border border-stone-border bg-white p-3 shadow-xl">
+            <div className="absolute right-0 top-8 z-30 w-64 max-w-[calc(100vw-2rem)] border border-stone-border bg-white p-3 shadow-xl sm:left-0 sm:right-auto">
               <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-stone-muted">
                 Pachhyauri Brand Colors
               </p>
@@ -342,33 +395,22 @@ export function RichTextEditor({
           ) : null}
         </div>
 
-        {/* Inline Photo Upload + Resize */}
+        {/* Inline Photo Insert + Resize */}
         {allowImages ? (
           <>
             <span className="mx-1 h-4 w-px bg-stone-border" />
-            <label
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-brand/40 bg-white px-2 text-[10px] font-medium text-brand hover:bg-brand hover:text-ivory"
-              title="Upload photo between text"
-            >
-              <ImagePlus className="h-3.5 w-3.5" />
-              <span>{uploading ? 'Uploading...' : 'Photo'}</span>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleUploadInlineImage(file);
-                }}
-              />
-            </label>
             <button
               type="button"
-              onClick={insertImageUrl}
-              className="inline-flex h-7 items-center rounded-sm border border-stone-border bg-white px-2 text-[10px] text-stone-muted hover:text-brand"
-              title="Insert image from URL"
+              onClick={() => setShowInsertPhoto((v) => !v)}
+              className={`inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-[10px] font-medium transition ${
+                showInsertPhoto
+                  ? 'border-brand bg-brand text-ivory'
+                  : 'border-brand/40 bg-white text-brand hover:bg-brand hover:text-ivory'
+              }`}
+              title="Insert & resize photo between text"
             >
-              URL
+              <ImagePlus className="h-3.5 w-3.5" />
+              <span>Photo</span>
             </button>
           </>
         ) : null}
@@ -392,6 +434,128 @@ export function RichTextEditor({
           </button>
         </div>
       </div>
+
+      {/* Inline Insert Photo Panel with Resize & Alignment BEFORE Inserting */}
+      {allowImages && showInsertPhoto ? (
+        <div className="space-y-3 border-b border-stone-border bg-ivory/80 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">
+              Insert Photo &amp; Choose Size
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowInsertPhoto(false)}
+              className="text-[10px] text-stone-muted hover:text-espresso"
+            >
+              Close
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="url"
+              value={draftPhotoUrl}
+              onChange={(e) => setDraftPhotoUrl(e.target.value)}
+              placeholder="Paste image URL (https://...) or upload a file"
+              className="min-w-0 flex-1 border border-stone-border bg-white px-2.5 py-1.5 text-xs focus:border-brand focus:outline-none"
+            />
+            <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 border border-brand bg-white px-3 py-1.5 text-[11px] text-brand hover:bg-brand hover:text-ivory">
+              <ImagePlus className="h-3.5 w-3.5" />
+              {uploading ? 'Uploading...' : 'Upload'}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={uploading}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleUploadInlineImage(file);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[10px]">
+            <div className="flex items-center gap-1">
+              <span className="font-medium uppercase tracking-wider text-stone-muted">
+                Width:
+              </span>
+              {['25%', '50%', '75%', '100%'].map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setDraftPhotoWidth(w)}
+                  className={`rounded-sm border px-2 py-0.5 ${
+                    draftPhotoWidth === w
+                      ? 'border-brand bg-brand text-ivory'
+                      : 'border-stone-border bg-white text-espresso hover:border-brand'
+                  }`}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="font-medium uppercase tracking-wider text-stone-muted">
+                Align:
+              </span>
+              {(['left', 'center', 'right'] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => setDraftPhotoAlign(a)}
+                  className={`rounded-sm border px-2 py-0.5 capitalize ${
+                    draftPhotoAlign === a
+                      ? 'border-brand bg-brand text-ivory'
+                      : 'border-stone-border bg-white text-espresso hover:border-brand'
+                  }`}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {draftPhotoUrl.trim() ? (
+            <div className="border border-stone-border bg-white p-2">
+              <img
+                src={draftPhotoUrl.trim()}
+                alt={draftPhotoAlt || 'Preview'}
+                style={{
+                  width: draftPhotoWidth,
+                  margin:
+                    draftPhotoAlign === 'left'
+                      ? '0 auto 0 0'
+                      : draftPhotoAlign === 'right'
+                        ? '0 0 0 auto'
+                        : '0 auto',
+                  display: 'block',
+                }}
+                className="max-h-48 object-contain"
+              />
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              value={draftPhotoAlt}
+              onChange={(e) => setDraftPhotoAlt(e.target.value)}
+              placeholder="Alt text (optional)"
+              className="min-w-0 flex-1 border border-stone-border bg-white px-2.5 py-1.5 text-xs focus:border-brand focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={!draftPhotoUrl.trim() || uploading}
+              onClick={confirmInsertPhoto}
+              className="bg-brand px-4 py-1.5 text-[11px] uppercase tracking-wider text-ivory hover:bg-brand-dark disabled:opacity-50"
+            >
+              Insert Photo
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Contextual resize toolbar when an inline image is selected */}
       {allowImages && editor.isActive('image') ? (

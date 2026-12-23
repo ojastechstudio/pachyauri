@@ -47,6 +47,9 @@ export class ProductEntity {
   tags: string[] | null;
 
   @Column({ type: 'jsonb', nullable: true })
+  colorsJson: Array<{ name: string; hex: string }> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
   variantsJson: Array<{ name: string; values: string[] }> | null;
 
   @Column({ type: 'jsonb', nullable: true })

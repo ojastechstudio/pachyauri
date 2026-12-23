@@ -149,7 +149,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
               placeholder="Your Full Name *"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full border border-stone-border bg-ivory/50 px-3 py-2 text-xs focus:border-brand focus:outline-none"
+              className="w-full border border-stone-border bg-ivory/50 px-3 py-2.5 text-base focus:border-brand focus:outline-none sm:py-2 sm:text-xs"
             />
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <input
@@ -157,14 +157,14 @@ export function ProductActions({ product }: { product: ProductDto }) {
                 placeholder="Phone / WhatsApp"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full border border-stone-border bg-ivory/50 px-3 py-2 text-xs focus:border-brand focus:outline-none"
+                className="w-full border border-stone-border bg-ivory/50 px-3 py-2.5 text-base focus:border-brand focus:outline-none sm:py-2 sm:text-xs"
               />
               <input
                 type="text"
                 placeholder="City / Delivery Area"
                 value={deliveryAddress}
                 onChange={(e) => setDeliveryAddress(e.target.value)}
-                className="w-full border border-stone-border bg-ivory/50 px-3 py-2 text-xs focus:border-brand focus:outline-none"
+                className="w-full border border-stone-border bg-ivory/50 px-3 py-2.5 text-base focus:border-brand focus:outline-none sm:py-2 sm:text-xs"
               />
             </div>
             <input
@@ -172,7 +172,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
               placeholder="Gift packaging or enquiry note (optional)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full border border-stone-border bg-ivory/50 px-3 py-2 text-xs focus:border-brand focus:outline-none"
+              className="w-full border border-stone-border bg-ivory/50 px-3 py-2.5 text-base focus:border-brand focus:outline-none sm:py-2 sm:text-xs"
             />
           </div>
           <div className="mt-4 flex items-center gap-3">

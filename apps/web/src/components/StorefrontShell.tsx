@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import type { SiteConfigDto } from '@pachyauri/types';
 import { BagDrawer } from './BagDrawer';
 import { BagProvider } from './BagProvider';
+import { BrandPreloader } from './BrandPreloader';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
@@ -26,6 +27,7 @@ export function StorefrontShell({
       whatsappNumber={siteConfig.whatsappNumber}
       siteCopy={siteConfig.copyJson ?? undefined}
     >
+      <BrandPreloader />
       <div className="flex min-h-screen flex-col">
         <Navbar siteConfig={siteConfig} />
         <main className="flex-1">{children}</main>

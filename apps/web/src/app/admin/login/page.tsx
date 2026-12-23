@@ -43,11 +43,11 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-espresso px-4 py-12 text-ivory">
       <div className="w-full max-w-md border border-gold/25 bg-espresso-deep p-8 shadow-2xl">
         <div className="text-center">
-          <div className="mx-auto mb-5 flex h-14 w-fit items-center justify-center rounded-sm bg-[#F5F2EE] px-3">
+          <div className="mx-auto mb-5 flex items-center justify-center">
             <img
-              src="/images/logo_english.jpeg"
+              src="/images/logo-wide-en-white.png"
               alt="Pachhyauri"
-              className="h-11 w-auto max-w-[180px] object-contain"
+              className="h-12 w-auto max-w-[240px] object-contain"
             />
           </div>
           <h1 className="font-serif text-4xl font-normal text-ivory">

@@ -7,9 +7,21 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Min,
   ValidateNested,
 } from 'class-validator';
+
+export class ProductColorOptionInputDto {
+  @IsString()
+  name: string;
+
+  @IsString()
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, {
+    message: 'hex must be a valid hex color code (e.g., #7D1010)',
+  })
+  hex: string;
+}
 
 export class ProductVariantOptionInputDto {
   @IsString()
@@ -86,6 +98,12 @@ export class CreateProductDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[] | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductColorOptionInputDto)
+  colorsJson?: ProductColorOptionInputDto[] | null;
 
   @IsOptional()
   @IsArray()
@@ -178,4 +196,4 @@ export class CreateProductDto {
   ogImageUrl?: string | null;
 }
 
-export class UpdateProductDto extends PartialType(CreateProductDto) {}
+export class UpdateProductDto extends PartialType(CreateProductDto) { }

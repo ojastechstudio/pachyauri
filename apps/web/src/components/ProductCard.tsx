@@ -78,6 +78,26 @@ export function ProductCard({
               </span>
             ) : null}
           </div>
+          {product.colorsJson && product.colorsJson.length > 0 ? (
+            <div
+              className="mt-1.5 flex flex-wrap items-center gap-1"
+              aria-label="Available colors"
+            >
+              {product.colorsJson.slice(0, 5).map((color, idx) => (
+                <span
+                  key={`${color.hex}-${idx}`}
+                  title={color.name}
+                  className="h-3 w-3 flex-shrink-0 rounded-full border border-stone-border ring-1 ring-black/5"
+                  style={{ backgroundColor: color.hex }}
+                />
+              ))}
+              {product.colorsJson.length > 5 ? (
+                <span className="text-[9px] text-stone-muted">
+                  +{product.colorsJson.length - 5}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-2.5 flex items-center gap-1.5 border-t border-stone-border/60 pt-2 sm:mt-3.5 sm:gap-2">

@@ -65,9 +65,9 @@ export function ProductFilterToolbar({
 
   return (
     <div className="space-y-3 border border-stone-border bg-white p-4">
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
         {/* Search */}
-        <div className="relative md:col-span-4">
+        <div className="relative sm:col-span-2 lg:col-span-4">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-muted" />
           <input
             type="search"
@@ -93,7 +93,7 @@ export function ProductFilterToolbar({
           aria-label="Filter by category"
           value={filters.categoryId}
           onChange={(e) => onChange({ ...filters, categoryId: e.target.value })}
-          className={`${selectCls} md:col-span-2`}
+          className={`${selectCls} w-full min-w-0 lg:col-span-2`}
         >
           <option value="">All Categories</option>
           <option value="__NONE__">Uncategorized</option>
@@ -114,7 +114,7 @@ export function ProductFilterToolbar({
               status: e.target.value as ProductFilterState['status'],
             })
           }
-          className={`${selectCls} md:col-span-2`}
+          className={`${selectCls} w-full min-w-0 lg:col-span-2`}
         >
           <option value="ALL">All Statuses</option>
           <option value="ACTIVE">Active</option>
@@ -129,7 +129,7 @@ export function ProductFilterToolbar({
           onChange={(e) =>
             onChange({ ...filters, stock: e.target.value as StockFilter })
           }
-          className={`${selectCls} md:col-span-2`}
+          className={`${selectCls} w-full min-w-0 lg:col-span-2`}
         >
           <option value="ALL">All Stock</option>
           <option value="IN_STOCK">In Stock (&gt;5)</option>
@@ -144,7 +144,7 @@ export function ProductFilterToolbar({
           onChange={(e) =>
             onChange({ ...filters, featured: e.target.value as FeaturedFilter })
           }
-          className={`${selectCls} md:col-span-2`}
+          className={`${selectCls} w-full min-w-0 lg:col-span-2`}
         >
           <option value="ALL">All Placements</option>
           <option value="ANY_FEATURED">Featured (Any)</option>

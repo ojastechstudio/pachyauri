@@ -5,6 +5,7 @@ import {
   calculateDiscountPercent,
   type CollectionDto,
   type ProductAttributeDto,
+  type ProductColorOptionDto,
   type ProductDto,
   type ProductStatus,
   type ProductVariantOptionDto,
@@ -15,6 +16,7 @@ import { AdminModal } from '@/components/admin/ui/AdminModal';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import { resolveProductStatus } from '@/components/admin/ui/AdminStatusBadge';
 import { adminFetch } from '@/lib/admin-api';
+import { ProductColorsEditor } from './ProductColorsEditor';
 import {
   ProductImageManager,
   type ProductImageDraft,
@@ -44,6 +46,7 @@ interface ProductFormState {
   displayOrder: string;
   shortDescription: string;
   description: string;
+  colorsJson: ProductColorOptionDto[];
   variantsJson: ProductVariantOptionDto[];
   attributesJson: ProductAttributeDto[];
   images: ProductImageDraft[];
@@ -85,6 +88,7 @@ function buildInitialForm(product?: ProductDto | null): ProductFormState {
       displayOrder: '0',
       shortDescription: '',
       description: '',
+      colorsJson: [],
       variantsJson: [],
       attributesJson: [],
       images: [],
@@ -120,6 +124,7 @@ function buildInitialForm(product?: ProductDto | null): ProductFormState {
     displayOrder: String(product.displayOrder ?? 0),
     shortDescription: product.shortDescription || '',
     description: product.description || '',
+    colorsJson: product.colorsJson ?? [],
     variantsJson: product.variantsJson ?? [],
     attributesJson: product.attributesJson ?? [],
     images: (product.images ?? []).map((img) => ({
@@ -294,6 +299,11 @@ export function ProductFormModal({
         displayOrder: Math.max(0, Math.round(Number(form.displayOrder) || 0)),
         shortDescription: form.shortDescription.trim() || null,
         description: form.description || null,
+        colorsJson: form.colorsJson.filter(
+          (c) =>
+            c.name.trim() &&
+            /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(c.hex.trim()),
+        ),
         variantsJson: form.variantsJson.filter(
           (v) => v.name.trim() && v.values.length > 0,
         ),
@@ -808,6 +818,12 @@ export function ProductFormModal({
             />
           </div>
         </section>
+
+        {/* Display-Only Color Options */}
+        <ProductColorsEditor
+          colors={form.colorsJson}
+          onChange={(next) => setField('colorsJson', next)}
+        />
 
         {/* Dynamic Variants & Attributes */}
         <ProductVariantsEditor

@@ -213,6 +213,11 @@ export interface ProductAttributeDto {
   value: string;
 }
 
+export interface ProductColorOptionDto {
+  name: string;
+  hex: string;
+}
+
 export interface ProductDto {
   id: string;
   slug: string;
@@ -225,6 +230,7 @@ export interface ProductDto {
   unit?: string | null;
   status?: ProductStatus;
   tags?: string[] | null;
+  colorsJson?: ProductColorOptionDto[] | null;
   variantsJson?: ProductVariantOptionDto[] | null;
   attributesJson?: ProductAttributeDto[] | null;
   shortDescription?: string | null;
@@ -374,47 +380,47 @@ export const PERMISSION_LABELS: Array<{
   label: string;
   description: string;
 }> = [
-  {
-    key: 'viewDashboard',
-    label: 'Dashboard Overview',
-    description: 'View KPI stats & recent bookings summary',
-  },
-  {
-    key: 'manageProducts',
-    label: 'Products & Pricing',
-    description: 'Create, edit, delete, reorder & price products',
-  },
-  {
-    key: 'manageCollections',
-    label: 'Collections',
-    description: 'Create, edit, delete & reorder collections',
-  },
-  {
-    key: 'manageEnquiries',
-    label: 'Enquiries & Bookings',
-    description: 'View WhatsApp bookings, update status & notes',
-  },
-  {
-    key: 'managePages',
-    label: 'Pages, Collage & Reels',
-    description: 'Edit Craftsmanship, Our Story, Privacy & Terms',
-  },
-  {
-    key: 'manageSubscribers',
-    label: 'Newsletter Subscribers',
-    description: 'View subscribed customer emails',
-  },
-  {
-    key: 'manageSettings',
-    label: 'Site Copy, Hero & Socials',
-    description: 'Edit hero slider, founder bio, brand copy & socials',
-  },
-  {
-    key: 'uploadMedia',
-    label: 'Media Upload',
-    description: 'Upload photos & reel videos to Cloudinary/storage',
-  },
-];
+    {
+      key: 'viewDashboard',
+      label: 'Dashboard Overview',
+      description: 'View KPI stats & recent bookings summary',
+    },
+    {
+      key: 'manageProducts',
+      label: 'Products & Pricing',
+      description: 'Create, edit, delete, reorder & price products',
+    },
+    {
+      key: 'manageCollections',
+      label: 'Collections',
+      description: 'Create, edit, delete & reorder collections',
+    },
+    {
+      key: 'manageEnquiries',
+      label: 'Enquiries & Bookings',
+      description: 'View WhatsApp bookings, update status & notes',
+    },
+    {
+      key: 'managePages',
+      label: 'Pages, Collage & Reels',
+      description: 'Edit Craftsmanship, Our Story, Privacy & Terms',
+    },
+    {
+      key: 'manageSubscribers',
+      label: 'Newsletter Subscribers',
+      description: 'View subscribed customer emails',
+    },
+    {
+      key: 'manageSettings',
+      label: 'Site Copy, Hero & Socials',
+      description: 'Edit hero slider, founder bio, brand copy & socials',
+    },
+    {
+      key: 'uploadMedia',
+      label: 'Media Upload',
+      description: 'Upload photos & reel videos to Cloudinary/storage',
+    },
+  ];
 
 export interface AuthUserDto {
   id: string;

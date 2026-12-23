@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import type { CollageImageDto, PageContentDto, ReelItemDto } from '@pachyauri/types';
 import { Film, GripVertical, Plus, Trash2, Upload } from 'lucide-react';
@@ -18,7 +19,6 @@ export default function AdminPagesPage() {
   const [uploadingCollage, setUploadingCollage] = useState(false);
   const [uploadingReelIdx, setUploadingReelIdx] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   useEffect(() => {
     adminFetch<PageContentDto[]>('/admin/pages').then((data) => {
@@ -38,7 +38,6 @@ export default function AdminPagesPage() {
 
   const selectPage = (slug: string) => {
     setActiveSlug(slug);
-    setSavedMsg(null);
     const found = pages.find((p) => p.slug === slug);
     if (found) {
       setDraft({
@@ -109,7 +108,6 @@ export default function AdminPagesPage() {
     e.preventDefault();
     if (!draft) return;
     setSaving(true);
-    setSavedMsg(null);
     try {
       const updated = await adminFetch<PageContentDto>(
         `/admin/pages/${draft.slug}`,
@@ -129,12 +127,10 @@ export default function AdminPagesPage() {
         },
       );
       setPages((prev) => prev.map((p) => (p.slug === updated.slug ? updated : p)));
-      setSavedMsg(`Saved "${updated.title}" & refreshed storefront cache.`);
       toast.success(`Saved "${updated.title}" & refreshed storefront.`);
       router.refresh();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Save failed';
-      setSavedMsg(msg);
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -146,17 +142,11 @@ export default function AdminPagesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-stone-border pb-5">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-brand">
-          Editorial CMS
-        </p>
-        <h1 className="mt-1 font-serif text-4xl font-normal text-espresso">
-          Pages, Photo Collage &amp; Reels
-        </h1>
-        <p className="mt-1 text-xs text-stone-muted">
-          Write flexibly with rich text, brand colors, inline resizable photos between paragraphs, overlapping collage photos, and featured reels.
-        </p>
-      </div>
+      <AdminPageHeader
+        eyebrow="Editorial CMS"
+        title="Pages, Photo Collage & Reels"
+        subtitle="Write flexibly with rich text, brand colors, inline resizable photos between paragraphs, overlapping collage photos, and featured reels."
+      />
 
       {/* Page Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -178,12 +168,6 @@ export default function AdminPagesPage() {
 
       {draft ? (
         <form onSubmit={handleSave} className="space-y-6 text-xs">
-          {savedMsg ? (
-            <p className="border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-emerald-800">
-              {savedMsg}
-            </p>
-          ) : null}
-
           <section className="grid grid-cols-1 gap-4 border border-stone-border bg-white p-6 sm:grid-cols-2">
             <div>
               <label className="text-[10px] uppercase tracking-wider text-stone-muted">
@@ -192,7 +176,7 @@ export default function AdminPagesPage() {
               <input
                 value={draft.title}
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                className="mt-1 w-full border border-stone-border px-3 py-2"
+                className="mt-1 w-full border border-stone-border px-3 py-2 focus:border-brand focus:outline-none"
               />
             </div>
             <div>
@@ -202,7 +186,7 @@ export default function AdminPagesPage() {
               <input
                 value={draft.metaTitle || ''}
                 onChange={(e) => setDraft({ ...draft, metaTitle: e.target.value })}
-                className="mt-1 w-full border border-stone-border px-3 py-2"
+                className="mt-1 w-full border border-stone-border px-3 py-2 focus:border-brand focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -212,7 +196,7 @@ export default function AdminPagesPage() {
               <input
                 value={draft.subtitle || ''}
                 onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })}
-                className="mt-1 w-full border border-stone-border px-3 py-2"
+                className="mt-1 w-full border border-stone-border px-3 py-2 focus:border-brand focus:outline-none"
               />
             </div>
           </section>
@@ -375,7 +359,7 @@ export default function AdminPagesPage() {
                             next[idx] = { ...next[idx], videoUrl: e.target.value };
                             setDraft({ ...draft, reelsJson: next });
                           }}
-                          className="flex-1 border border-stone-border bg-white px-3 py-1.5"
+                          className="min-w-[200px] flex-1 border border-stone-border bg-white px-3 py-1.5 focus:border-brand focus:outline-none"
                         />
                         <label className="inline-flex cursor-pointer items-center gap-1.5 border border-espresso px-3 py-1.5 text-[11px] hover:bg-espresso hover:text-ivory">
                           <Upload className="h-3.5 w-3.5" />

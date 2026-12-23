@@ -53,14 +53,27 @@ async function serverFetch<T>(
   return res.json() as Promise<T>;
 }
 
+export function resolveBrandLogo(
+  url?: string | null,
+  variant: 'dark' | 'light' = 'dark',
+): string {
+  const trimmed = url?.trim();
+  if (trimmed && (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/uploads/'))) {
+    return trimmed;
+  }
+  return variant === 'dark'
+    ? '/images/logo-wide-en-white.png'
+    : '/images/logo-wide-en.png';
+}
+
 export const FALLBACK_SITE_CONFIG: SiteConfigDto = {
   id: 'fallback',
   brandNameEn: 'Pachhyauri',
   brandNameNp: 'पछ्यौरी',
   taglineEn: 'The warm heart.',
   taglineNp: 'न्यानो स्पर्श..',
-  logoEnglishUrl: '/images/logo_english.jpeg',
-  logoNepaliUrl: '/images/logo_nepali.jpeg',
+  logoEnglishUrl: '/images/logo-wide-en-white.png',
+  logoNepaliUrl: '/images/logo-wide-np-white.png',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '9779800000000',
   contactEmail: 'care@pachyauri.com',
   contactPhone: '+977 980-0000000',

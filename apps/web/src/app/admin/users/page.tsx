@@ -11,7 +11,9 @@ import {
   type AdminRole,
   type AuthUserDto,
 } from '@pachyauri/types';
-import { Pencil, Plus, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { AdminModal } from '@/components/admin/ui/AdminModal';
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader';
 import { adminFetch } from '@/lib/admin-api';
 
 interface UserFormState {
@@ -159,29 +161,22 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-border pb-5">
-        <div>
-          <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-brand">
-            <ShieldCheck className="h-3.5 w-3.5" /> Superadmin Control
-          </p>
-          <h1 className="mt-1 font-serif text-3xl font-normal text-espresso sm:text-4xl">
-            Admin Users &amp; Access Control
-          </h1>
-          <p className="mt-1 text-xs text-stone-muted">
-            Superadmins have full website control. Create Store Admins and choose exactly which sections they can access.
-          </p>
-        </div>
-
-        {!error ? (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ivory hover:bg-brand-dark"
-          >
-            <Plus className="h-4 w-4" /> Add Admin User
-          </button>
-        ) : null}
-      </div>
+      <AdminPageHeader
+        eyebrow="Superadmin Control"
+        title="Admin Users & Access Control"
+        subtitle="Superadmins have full website control. Create Store Admins and choose exactly which sections they can access."
+        actions={
+          !error ? (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ivory transition hover:bg-brand-dark"
+            >
+              <Plus className="h-4 w-4" /> Add Admin User
+            </button>
+          ) : undefined
+        }
+      />
 
       {error ? (
         <div className="border border-red-200 bg-red-50 p-6 text-sm text-red-800">
@@ -202,9 +197,9 @@ export default function AdminUsersPage() {
                 className="border border-stone-border bg-white p-5 text-xs shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-serif text-2xl text-espresso">{u.name}</h2>
+                      <h2 className="truncate font-serif text-2xl text-espresso">{u.name}</h2>
                       <span
                         className={`px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
                           u.role === 'SUPERADMIN'
@@ -220,7 +215,7 @@ export default function AdminUsersPage() {
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-0.5 text-stone-muted">{u.email}</p>
+                    <p className="mt-0.5 break-all text-stone-muted">{u.email}</p>
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -277,172 +272,168 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {showModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-espresso-deep/70 p-4">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto border border-stone-border bg-ivory p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-stone-border pb-3">
-              <h2 className="font-serif text-3xl text-espresso">
-                {form.id ? 'Edit Admin User' : 'New Admin User'}
-              </h2>
-              <button type="button" onClick={() => setShowModal(false)}>
-                <X className="h-5 w-5 text-stone-muted" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                    Full Name *
-                  </label>
-                  <input
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-1 w-full border border-stone-border bg-white px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    disabled={Boolean(form.id)}
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="mt-1 w-full border border-stone-border bg-white px-3 py-2 disabled:bg-stone-100"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                    {form.id ? 'New Password (optional)' : 'Password *'}
-                  </label>
-                  <input
-                    type="password"
-                    required={!form.id}
-                    placeholder={form.id ? 'Leave blank to keep current' : 'Min 6 chars'}
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="mt-1 w-full border border-stone-border bg-white px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                    Role
-                  </label>
-                  <select
-                    value={form.role}
-                    onChange={(e) =>
-                      setForm({ ...form, role: e.target.value as AdminRole })
-                    }
-                    className="mt-1 w-full border border-stone-border bg-white px-3 py-2"
-                  >
-                    <option value="STORE_ADMIN">Store Admin (Custom Access)</option>
-                    <option value="SUPERADMIN">Superadmin (Full Access)</option>
-                  </select>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                />
-                <span>Account is Active (uncheck to immediately revoke login)</span>
+      <AdminModal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={form.id ? 'Edit Admin User' : 'New Admin User'}
+        maxWidthClass="max-w-xl"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              disabled={saving}
+              className="border border-stone-border bg-white px-4 py-2 text-xs hover:border-espresso disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="admin-user-form"
+              disabled={saving}
+              className="bg-brand px-6 py-2 text-xs uppercase tracking-wider text-ivory hover:bg-brand-dark disabled:opacity-60"
+            >
+              {saving ? 'Saving...' : 'Save Admin User'}
+            </button>
+          </>
+        }
+      >
+        <form id="admin-user-form" onSubmit={handleSave} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-stone-muted">
+                Full Name *
               </label>
-
-              {form.role === 'STORE_ADMIN' ? (
-                <div className="border border-stone-border bg-white p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">
-                      Customize Store Admin Permissions
-                    </p>
-                    <div className="flex gap-2 text-[10px]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm({ ...form, permissions: { ...ALL_PERMISSIONS_TRUE } })
-                        }
-                        className="text-brand hover:underline"
-                      >
-                        Select all
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            permissions: {
-                              viewDashboard: false,
-                              manageProducts: false,
-                              manageCollections: false,
-                              manageEnquiries: false,
-                              managePages: false,
-                              manageSubscribers: false,
-                              manageSettings: false,
-                              uploadMedia: false,
-                            },
-                          })
-                        }
-                        className="text-stone-muted hover:underline"
-                      >
-                        Clear all
-                      </button>
-                    </div>
-                  </div>
-                  <div className="space-y-2.5">
-                    {PERMISSION_LABELS.map((perm) => (
-                      <label
-                        key={perm.key}
-                        className="flex cursor-pointer items-start gap-2.5 border border-stone-border/60 p-2.5 hover:bg-ivory/60"
-                      >
-                        <input
-                          type="checkbox"
-                          className="mt-0.5"
-                          checked={Boolean(form.permissions[perm.key])}
-                          onChange={() => togglePerm(perm.key)}
-                        />
-                        <span>
-                          <strong className="block text-espresso">{perm.label}</strong>
-                          <span className="text-[11px] text-stone-muted">
-                            {perm.description}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className="border border-emerald-200 bg-emerald-50 p-3 text-emerald-800">
-                  Superadmins automatically have unrestricted access to every section and can manage other admin accounts.
-                </p>
-              )}
-
-              {formError ? <p className="text-brand">{formError}</p> : null}
-
-              <div className="flex justify-end gap-3 border-t border-stone-border pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="border border-stone-border px-4 py-2"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="bg-brand px-6 py-2 uppercase tracking-wider text-ivory hover:bg-brand-dark disabled:opacity-60"
-                >
-                  {saving ? 'Saving...' : 'Save Admin User'}
-                </button>
-              </div>
-            </form>
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="mt-1 w-full border border-stone-border bg-white px-3 py-2 focus:border-brand focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-stone-muted">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                required
+                disabled={Boolean(form.id)}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="mt-1 w-full border border-stone-border bg-white px-3 py-2 focus:border-brand focus:outline-none disabled:bg-stone-100"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-stone-muted">
+                {form.id ? 'New Password (optional)' : 'Password *'}
+              </label>
+              <input
+                type="password"
+                required={!form.id}
+                placeholder={form.id ? 'Leave blank to keep current' : 'Min 6 chars'}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="mt-1 w-full border border-stone-border bg-white px-3 py-2 focus:border-brand focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-stone-muted">
+                Role
+              </label>
+              <select
+                value={form.role}
+                onChange={(e) =>
+                  setForm({ ...form, role: e.target.value as AdminRole })
+                }
+                className="mt-1 w-full border border-stone-border bg-white px-3 py-2 focus:border-brand focus:outline-none"
+              >
+                <option value="STORE_ADMIN">Store Admin (Custom Access)</option>
+                <option value="SUPERADMIN">Superadmin (Full Access)</option>
+              </select>
+            </div>
           </div>
-        </div>
-      ) : null}
+
+          <label className="flex items-center gap-2 pt-1">
+            <input
+              type="checkbox"
+              checked={form.isActive}
+              onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+              className="accent-brand"
+            />
+            <span>Account is Active (uncheck to immediately revoke login)</span>
+          </label>
+
+          {form.role === 'STORE_ADMIN' ? (
+            <div className="border border-stone-border bg-white p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">
+                  Customize Store Admin Permissions
+                </p>
+                <div className="flex gap-2 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({ ...form, permissions: { ...ALL_PERMISSIONS_TRUE } })
+                    }
+                    className="text-brand hover:underline"
+                  >
+                    Select all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        permissions: {
+                          viewDashboard: false,
+                          manageProducts: false,
+                          manageCollections: false,
+                          manageEnquiries: false,
+                          managePages: false,
+                          manageSubscribers: false,
+                          manageSettings: false,
+                          uploadMedia: false,
+                        },
+                      })
+                    }
+                    className="text-stone-muted hover:underline"
+                  >
+                    Clear all
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-2.5">
+                {PERMISSION_LABELS.map((perm) => (
+                  <label
+                    key={perm.key}
+                    className="flex cursor-pointer items-start gap-2.5 border border-stone-border/60 p-2.5 hover:bg-ivory/60"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 accent-brand"
+                      checked={Boolean(form.permissions[perm.key])}
+                      onChange={() => togglePerm(perm.key)}
+                    />
+                    <span>
+                      <strong className="block text-espresso">{perm.label}</strong>
+                      <span className="text-[11px] text-stone-muted">
+                        {perm.description}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="border border-emerald-200 bg-emerald-50 p-3 text-emerald-800">
+              Superadmins automatically have unrestricted access to every section and can manage other admin accounts.
+            </p>
+          )}
+
+          {formError ? <p className="text-brand">{formError}</p> : null}
+        </form>
+      </AdminModal>
     </div>
   );
 }

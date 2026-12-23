@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import {
   buildWhatsAppUrl,
@@ -178,44 +179,38 @@ export default function AdminEnquiriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-stone-border pb-5">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-brand">
-          Orders &amp; Messages
-        </p>
-        <h1 className="mt-1 font-serif text-3xl font-normal text-espresso sm:text-4xl">
-          Enquiries &amp; WhatsApp Bookings
-        </h1>
-        <p className="mt-1 text-xs text-stone-muted">
-          Track every order reference, booked product package with direct links, customer contact info, and internal notes.
-        </p>
-      </div>
+      <AdminPageHeader
+        eyebrow="Orders & Messages"
+        title="Enquiries & WhatsApp Bookings"
+        subtitle="Track every order reference, booked product package with direct links, customer contact info, and internal notes."
+      />
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="border border-stone-border bg-white p-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="min-w-0 border border-stone-border bg-white p-4">
           <p className="text-[10px] uppercase tracking-wider text-stone-muted">Total</p>
-          <p className="mt-1 font-serif text-2xl text-espresso">{stats.total}</p>
+          <p className="mt-1 truncate font-serif text-xl text-espresso sm:text-2xl">{stats.total}</p>
         </div>
-        <div className="border border-stone-border bg-white p-4">
+        <div className="min-w-0 border border-stone-border bg-white p-4">
           <p className="text-[10px] uppercase tracking-wider text-brand">New</p>
-          <p className="mt-1 font-serif text-2xl text-brand">{stats.newCount}</p>
+          <p className="mt-1 truncate font-serif text-xl text-brand sm:text-2xl">{stats.newCount}</p>
         </div>
-        <div className="border border-stone-border bg-white p-4">
+        <div className="min-w-0 border border-stone-border bg-white p-4">
           <p className="text-[10px] uppercase tracking-wider text-stone-muted">Bookings</p>
-          <p className="mt-1 font-serif text-2xl text-espresso">{stats.bookings}</p>
+          <p className="mt-1 truncate font-serif text-xl text-espresso sm:text-2xl">{stats.bookings}</p>
         </div>
-        <div className="border border-stone-border bg-white p-4">
+        <div className="min-w-0 border border-stone-border bg-white p-4">
           <p className="text-[10px] uppercase tracking-wider text-stone-muted">Confirmed</p>
-          <p className="mt-1 font-serif text-2xl text-emerald-700">{stats.confirmed}</p>
+          <p className="mt-1 truncate font-serif text-xl text-emerald-700 sm:text-2xl">{stats.confirmed}</p>
         </div>
-        <div className="col-span-2 border border-stone-border bg-white p-4 sm:col-span-1">
+        <div className="col-span-2 min-w-0 border border-stone-border bg-white p-4 sm:col-span-2 lg:col-span-1">
           <p className="text-[10px] uppercase tracking-wider text-stone-muted">Booking Value</p>
-          <p className="mt-1 font-serif text-2xl text-espresso">{formatNpr(stats.totalValue)}</p>
+          <p className="mt-1 truncate font-serif text-xl text-espresso sm:text-2xl">{formatNpr(stats.totalValue)}</p>
         </div>
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col gap-3 border border-stone-border bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border border-stone-border bg-white p-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {(
             [
@@ -290,7 +285,7 @@ export default function AdminEnquiriesPage() {
                 className="border border-stone-border bg-white p-4 text-xs shadow-sm sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-border/70 pb-4">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold text-brand">
                         {code}
@@ -312,7 +307,7 @@ export default function AdminEnquiriesPage() {
                     <h2 className="mt-1.5 font-serif text-2xl text-espresso">
                       {enq.customerName}
                     </h2>
-                    <p className="mt-0.5 text-stone-muted">
+                    <p className="mt-0.5 break-words text-stone-muted">
                       {[enq.phone, enq.email, enq.deliveryAddress]
                         .filter(Boolean)
                         .join(' · ') || 'No contact details provided'}

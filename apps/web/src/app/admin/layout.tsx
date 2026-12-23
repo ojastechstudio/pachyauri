@@ -128,7 +128,7 @@ export default function AdminLayout({
   };
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <nav className="flex-1 space-y-1 px-3 py-4">
+    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
       {visibleNav.map((item) => {
         const Icon = item.icon;
         const active =
@@ -170,12 +170,12 @@ export default function AdminLayout({
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-gold/15 bg-espresso px-4 text-ivory lg:hidden">
         <Link
           href="/admin"
-          className="flex h-9 items-center overflow-hidden rounded-sm bg-[#F5F2EE] px-1.5"
+          className="flex h-9 items-center"
         >
           <img
-            src="/images/logo_english.jpeg"
+            src="/images/logo-wide-en-white.png"
             alt="Pachhyauri"
-            className="h-7 w-auto object-contain"
+            className="h-8 w-auto object-contain"
           />
         </Link>
         <button
@@ -197,13 +197,13 @@ export default function AdminLayout({
             onClick={() => setMobileNavOpen(false)}
             className="absolute inset-0 bg-espresso-deep/70"
           />
-          <aside className="relative z-10 flex h-full w-64 flex-col bg-espresso text-ivory shadow-2xl">
+          <aside className="relative z-10 flex h-full w-64 flex-col overflow-hidden bg-espresso text-ivory shadow-2xl">
             <div className="flex items-center justify-between border-b border-gold/15 px-5 py-4">
-              <div className="flex h-9 items-center overflow-hidden rounded-sm bg-[#F5F2EE] px-1.5">
+              <div className="flex h-9 items-center">
                 <img
-                  src="/images/logo_english.jpeg"
+                  src="/images/logo-wide-en-white.png"
                   alt="Pachhyauri"
-                  className="h-7 w-auto object-contain"
+                  className="h-8 w-auto object-contain"
                 />
               </div>
               <button
@@ -239,16 +239,16 @@ export default function AdminLayout({
       ) : null}
 
       {/* Desktop Sidebar (lg+) */}
-      <aside className="hidden w-64 flex-shrink-0 flex-col bg-espresso text-ivory lg:flex">
+      <aside className="hidden w-64 flex-shrink-0 flex-col bg-espresso text-ivory lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
         <div className="border-b border-gold/15 px-5 py-5">
           <Link
             href="/admin"
-            className="flex h-11 w-fit items-center overflow-hidden rounded-sm bg-[#F5F2EE] px-2"
+            className="flex w-fit items-center"
           >
             <img
-              src="/images/logo_english.jpeg"
+              src="/images/logo-wide-en-white.png"
               alt="Pachhyauri"
-              className="h-9 w-auto object-contain"
+              className="h-10 w-auto max-w-[200px] object-contain"
             />
           </Link>
         </div>
@@ -276,7 +276,7 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      <main className="flex-1 overflow-x-auto p-4 sm:p-6 lg:p-10">
+      <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-10">
         <AdminToastProvider>{children}</AdminToastProvider>
       </main>
     </div>

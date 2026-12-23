@@ -119,7 +119,12 @@ export default async function RootLayout({
 }) {
   const siteConfig = await fetchSiteConfig();
   const siteUrl = getSiteUrl();
-  const logoUrl = resolveAbsoluteUrl(siteUrl, siteConfig.logoEnglishUrl);
+  const logoCandidate =
+    !siteConfig.logoEnglishUrl ||
+    siteConfig.logoEnglishUrl.includes('logo_english.jpeg')
+      ? '/images/logo-square-en.png'
+      : siteConfig.logoEnglishUrl;
+  const logoUrl = resolveAbsoluteUrl(siteUrl, logoCandidate);
   const sameAs = (siteConfig.socialLinksJson ?? [])
     .map((s) => s.url)
     .filter((u): u is string => Boolean(u && u.trim()));

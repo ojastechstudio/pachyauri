@@ -296,13 +296,13 @@ export default function AdminCollectionsPage() {
                 if (canDrag) e.preventDefault();
               }}
               onDrop={() => handleDrop(idx)}
-              className={`border border-stone-border bg-white transition ${
+              className={`flex h-full flex-col border border-stone-border bg-white transition ${
                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
               } ${dragIdx === idx ? 'opacity-40' : ''} ${
                 !c.isActive ? 'opacity-75' : ''
               }`}
             >
-              <div className="relative aspect-[16/9] overflow-hidden bg-stone-linen">
+              <div className="relative aspect-[16/9] flex-shrink-0 overflow-hidden bg-stone-linen">
                 <img
                   src={c.imageUrl}
                   alt={c.name}
@@ -312,17 +312,17 @@ export default function AdminCollectionsPage() {
                   <GripVertical className="h-3 w-3" /> #{idx + 1}
                 </span>
               </div>
-              <div className="p-4">
+              <div className="flex flex-1 flex-col p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-serif text-2xl text-espresso">{c.name}</h2>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-serif text-2xl text-espresso">{c.name}</h2>
                     {c.nameNp ? (
-                      <p className="font-nepali text-xs text-stone-muted">
+                      <p className="truncate font-nepali text-xs text-stone-muted">
                         {c.nameNp}
                       </p>
                     ) : null}
                   </div>
-                  <div className="flex flex-col items-end gap-1">
+                  <div className="flex flex-shrink-0 flex-col items-end gap-1">
                     <button
                       type="button"
                       disabled={busyId === c.id}
@@ -352,7 +352,7 @@ export default function AdminCollectionsPage() {
                 <p className="mt-2 line-clamp-2 text-xs text-stone-muted">
                   {c.description}
                 </p>
-                <div className="mt-4 flex items-center justify-between border-t border-stone-border/70 pt-3 text-xs">
+                <div className="mt-auto flex items-center justify-between border-t border-stone-border/70 pt-3 text-xs">
                   <span className="text-stone-muted">
                     {c.productCount ?? 0} products
                   </span>

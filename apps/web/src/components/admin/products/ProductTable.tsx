@@ -119,8 +119,8 @@ export function ProductTable({
                   </div>
                 </td>
 
-                <td className="px-3 py-3">
-                  <div className="flex items-center gap-3">
+                <td className="max-w-[300px] px-3 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     {thumb ? (
                       <img
                         src={thumb}
@@ -130,17 +130,34 @@ export function ProductTable({
                     ) : (
                       <div className="h-12 w-10 flex-shrink-0 border border-stone-border bg-stone-linen" />
                     )}
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-espresso">
                         {product.name}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-stone-muted">
+                      <p className="mt-0.5 truncate text-[10px] text-stone-muted">
                         {product.sku}
                         {product.collection ? ` · ${product.collection.name}` : ''}
                         {product.images?.length > 1
                           ? ` · ${product.images.length} photos`
                           : ''}
                       </p>
+                      {product.colorsJson && product.colorsJson.length > 0 ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          {product.colorsJson.slice(0, 6).map((c, ci) => (
+                            <span
+                              key={`${c.hex}-${ci}`}
+                              title={c.name}
+                              className="h-3.5 w-3.5 rounded-full border border-stone-border ring-1 ring-black/5"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                          ))}
+                          {product.colorsJson.length > 6 ? (
+                            <span className="text-[9px] text-stone-muted">
+                              +{product.colorsJson.length - 6}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
                       {product.tags && product.tags.length > 0 ? (
                         <div className="mt-1 flex flex-wrap gap-1">
                           {product.tags.slice(0, 3).map((tag) => (
@@ -190,7 +207,7 @@ export function ProductTable({
                       onQuickStatus(product, e.target.value as ProductStatus)
                     }
                     aria-label={`Change status for ${product.name}`}
-                    className={`border px-2 py-1 text-[10px] font-medium uppercase tracking-wider focus:outline-none disabled:opacity-50 ${
+                    className={`h-8 border px-2 text-[10px] font-medium uppercase tracking-wider focus:border-brand focus:outline-none disabled:opacity-50 ${
                       status === 'ACTIVE'
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                         : status === 'DRAFT'
@@ -239,7 +256,7 @@ export function ProductTable({
                       type="button"
                       disabled={busy}
                       onClick={() => onEdit(product)}
-                      className="inline-flex items-center gap-1 border border-stone-border px-2.5 py-1.5 text-[11px] text-espresso hover:border-brand hover:text-brand disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1 border border-stone-border px-2.5 text-[11px] text-espresso transition hover:border-brand hover:text-brand disabled:opacity-50"
                     >
                       <Pencil className="h-3 w-3" /> Edit
                     </button>
@@ -248,7 +265,7 @@ export function ProductTable({
                       disabled={busy}
                       onClick={() => onDelete(product)}
                       aria-label={`Delete ${product.name}`}
-                      className="border border-stone-border p-1.5 text-stone-muted hover:border-red-300 hover:text-red-700 disabled:opacity-50"
+                      className="inline-flex h-8 w-8 items-center justify-center border border-stone-border text-stone-muted transition hover:border-red-300 hover:text-red-700 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

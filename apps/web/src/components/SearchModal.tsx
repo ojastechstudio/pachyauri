@@ -33,12 +33,17 @@ export function SearchModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     setTimeout(() => inputRef.current?.focus(), 40);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isOpen, onClose]);
 
   useEffect(() => {
@@ -82,7 +87,7 @@ export function SearchModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24">
+    <div className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-4 sm:px-4 sm:pt-20">
       <button
         type="button"
         aria-label="Close search"
@@ -102,7 +107,7 @@ export function SearchModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search pashmina shawls, bridal wraps, oxblood, ivory..."
-            className="flex-1 bg-transparent text-sm text-espresso placeholder:text-stone-muted focus:outline-none sm:text-base"
+            className="flex-1 bg-transparent text-base text-espresso placeholder:text-stone-muted focus:outline-none"
           />
           <button
             type="button"
@@ -121,7 +126,7 @@ export function SearchModal({
           </button>
         </form>
 
-        <div className="max-h-[65vh] overflow-y-auto p-5">
+        <div className="max-h-[75dvh] overflow-y-auto overscroll-contain p-4 sm:p-5">
           {!query.trim() ? (
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-stone-muted">

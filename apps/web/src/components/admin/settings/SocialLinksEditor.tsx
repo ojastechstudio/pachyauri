@@ -52,7 +52,7 @@ export function SocialLinksEditor({
                   next[idx] = { ...next[idx], platform: e.target.value };
                   onChange(next);
                 }}
-                className="border border-stone-border bg-white px-2.5 py-2 sm:w-36"
+                className="min-w-0 border border-stone-border bg-white px-2.5 py-2 focus:border-brand focus:outline-none sm:w-36"
               >
                 {SOCIAL_PLATFORM_OPTIONS.map((p) => (
                   <option key={p} value={p}>
@@ -68,7 +68,7 @@ export function SocialLinksEditor({
                   next[idx] = { ...next[idx], url: e.target.value };
                   onChange(next);
                 }}
-                className="flex-1 border border-stone-border px-3 py-2"
+                className="min-w-0 flex-1 border border-stone-border px-3 py-2 focus:border-brand focus:outline-none"
               />
               <input
                 value={link.label || ''}
@@ -78,7 +78,7 @@ export function SocialLinksEditor({
                   next[idx] = { ...next[idx], label: e.target.value };
                   onChange(next);
                 }}
-                className="border border-stone-border px-3 py-2 sm:w-40"
+                className="min-w-0 border border-stone-border px-3 py-2 focus:border-brand focus:outline-none sm:w-40"
               />
               <button
                 type="button"

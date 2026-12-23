@@ -148,6 +148,29 @@ export default async function ProductDetailPage({
               ) : null}
             </div>
 
+            {product.colorsJson && product.colorsJson.length > 0 ? (
+              <div className="mt-5">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-stone-muted">
+                  Available Colors
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2.5">
+                  {product.colorsJson.map((color, idx) => (
+                    <span
+                      key={`${color.hex}-${color.name}-${idx}`}
+                      className="inline-flex items-center gap-2 border border-stone-border bg-white px-2.5 py-1.5 text-xs text-espresso"
+                    >
+                      <span
+                        className="h-5 w-5 flex-shrink-0 rounded-full border border-stone-border/80 ring-1 ring-black/5"
+                        style={{ backgroundColor: color.hex }}
+                        aria-hidden="true"
+                      />
+                      <span>{color.name}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             {product.variantsJson && product.variantsJson.length > 0 ? (
               <div className="mt-5 space-y-3">
                 {product.variantsJson.map((variant) => (

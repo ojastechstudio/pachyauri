@@ -8,7 +8,7 @@ import {
   type SiteConfigDto,
 } from '@pachyauri/types';
 import { ArrowRight } from 'lucide-react';
-import { getPublicApiBase } from '@/lib/api';
+import { getPublicApiBase, resolveBrandLogo } from '@/lib/api';
 import { RichTextRenderer } from './RichTextRenderer';
 import { SocialLinksRow } from './SocialLinksRow';
 
@@ -55,17 +55,17 @@ export function Footer({ siteConfig }: { siteConfig: SiteConfigDto }) {
     <footer className="bg-espresso text-ivory">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
-          {/* Primary Logo Column (single properly proportioned logo) */}
+          {/* Primary Transparent Wide Logo Column */}
           <div className="md:col-span-4">
             <Link
               href="/"
               aria-label={siteConfig.brandNameEn}
-              className="inline-flex items-center overflow-hidden rounded-sm bg-[#F5F2EE] px-3 py-1.5"
+              className="inline-flex items-center transition opacity-95 hover:opacity-100"
             >
               <img
-                src={siteConfig.logoEnglishUrl}
+                src={resolveBrandLogo(siteConfig.logoEnglishUrl, 'dark')}
                 alt={siteConfig.brandNameEn}
-                className="h-14 w-auto object-contain sm:h-16"
+                className="h-11 w-auto object-contain sm:h-12 lg:h-14"
               />
             </Link>
             <div className="mt-5 text-xs leading-relaxed text-ivory/70">

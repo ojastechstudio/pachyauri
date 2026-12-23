@@ -12,9 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#7D1010',
     icons: [
       {
-        src: '/images/logo_english.jpeg',
+        src: '/images/logo-square-en.png',
         sizes: '512x512',
-        type: 'image/jpeg',
+        type: 'image/png',
       },
     ],
   };

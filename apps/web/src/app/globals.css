@@ -214,3 +214,50 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Short brand splash preloader (white logo -> brand crimson fill) */
+@keyframes logoColorFill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+@keyframes preloaderBar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.preloader-logo-fill {
+  animation: logoColorFill 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.preloader-bar-fill {
+  animation: preloaderBar 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-logo-fill {
+    clip-path: inset(0 0% 0 0);
+    animation: none;
+  }
+  .preloader-bar-fill {
+    transform: scaleX(1);
+    animation: none;
+  }
+}
+
+/* Prevent iOS/Android auto-zoom when focusing form inputs on mobile */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

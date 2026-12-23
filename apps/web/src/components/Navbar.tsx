@@ -37,17 +37,23 @@ export function Navbar({ siteConfig }: { siteConfig: SiteConfigDto }) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-gold/15 bg-espresso/95 text-ivory backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[78px] lg:px-8">
-          {/* Single Primary Logo with proper aspect-preserving size */}
+        <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[84px] lg:px-8">
+          {/* Primary Linen-BG Wide Logo (clearly visible & properly sized) */}
           <Link
             href="/"
             aria-label={siteConfig.brandNameEn}
-            className="flex flex-shrink-0 items-center overflow-hidden rounded-sm bg-[#F5F2EE] px-2.5 py-1 transition opacity-95 hover:opacity-100"
+            className="flex flex-shrink-0 items-center transition opacity-95 hover:opacity-100"
           >
             <img
-              src={siteConfig.logoEnglishUrl}
+              src={
+                siteConfig.logoEnglishUrl &&
+                (/^https?:\/\//i.test(siteConfig.logoEnglishUrl) ||
+                  siteConfig.logoEnglishUrl.startsWith('/uploads/'))
+                  ? siteConfig.logoEnglishUrl
+                  : '/images/logo-wide-en-bg.png'
+              }
               alt={siteConfig.brandNameEn}
-              className="h-10 w-auto object-contain lg:h-12"
+              className="h-12 w-auto rounded-sm object-contain sm:h-[52px] lg:h-14"
             />
           </Link>
 
