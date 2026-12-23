@@ -3,7 +3,7 @@
 import type { CollectionDto, ProductStatus } from '@pachyauri/types';
 import { Search, X } from 'lucide-react';
 
-export type StockFilter = 'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+export type StockFilter = 'ALL' | 'IN_STOCK' | 'OUT_OF_STOCK';
 export type FeaturedFilter =
   | 'ALL'
   | 'ANY_FEATURED'
@@ -15,9 +15,7 @@ export type ProductSortKey =
   | 'NEWEST'
   | 'PRICE_ASC'
   | 'PRICE_DESC'
-  | 'NAME_ASC'
-  | 'STOCK_ASC'
-  | 'STOCK_DESC';
+  | 'NAME_ASC';
 
 export interface ProductFilterState {
   search: string;
@@ -132,9 +130,8 @@ export function ProductFilterToolbar({
           className={`${selectCls} w-full min-w-0 lg:col-span-2`}
         >
           <option value="ALL">All Stock</option>
-          <option value="IN_STOCK">In Stock (&gt;5)</option>
-          <option value="LOW_STOCK">Low Stock (1–5)</option>
-          <option value="OUT_OF_STOCK">Out of Stock (0)</option>
+          <option value="IN_STOCK">In Stock</option>
+          <option value="OUT_OF_STOCK">Out of Stock</option>
         </select>
 
         {/* Featured */}
@@ -181,8 +178,6 @@ export function ProductFilterToolbar({
               <option value="PRICE_ASC">Price: Low to High</option>
               <option value="PRICE_DESC">Price: High to Low</option>
               <option value="NAME_ASC">Name: A–Z</option>
-              <option value="STOCK_ASC">Stock: Low to High</option>
-              <option value="STOCK_DESC">Stock: High to Low</option>
             </select>
           </label>
 

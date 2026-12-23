@@ -135,11 +135,15 @@ export function ProductTable({
                         {product.name}
                       </p>
                       <p className="mt-0.5 truncate text-[10px] text-stone-muted">
-                        {product.sku}
-                        {product.collection ? ` · ${product.collection.name}` : ''}
-                        {product.images?.length > 1
-                          ? ` · ${product.images.length} photos`
-                          : ''}
+                        {[
+                          product.sku,
+                          product.collection?.name,
+                          product.images?.length > 1
+                            ? `${product.images.length} photos`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                       {product.colorsJson && product.colorsJson.length > 0 ? (
                         <div className="mt-1 flex flex-wrap items-center gap-1">

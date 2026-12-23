@@ -16,6 +16,7 @@ export class SchemaSyncService implements OnModuleInit {
       `ALTER TABLE products ADD COLUMN IF NOT EXISTS "colorsJson" jsonb`,
       `ALTER TABLE products ADD COLUMN IF NOT EXISTS "variantsJson" jsonb`,
       `ALTER TABLE products ADD COLUMN IF NOT EXISTS "attributesJson" jsonb`,
+      `ALTER TABLE products ALTER COLUMN "sku" DROP NOT NULL`,
       `UPDATE products SET "status" = CASE WHEN "isActive" THEN 'ACTIVE' ELSE 'DRAFT' END WHERE "status" IS NULL`,
     ];
 

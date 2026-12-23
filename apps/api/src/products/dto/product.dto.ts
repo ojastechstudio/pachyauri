@@ -61,8 +61,9 @@ export class CreateProductDto {
   @IsString()
   slug: string;
 
+  @IsOptional()
   @IsString()
-  sku: string;
+  sku?: string | null;
 
   @IsString()
   name: string;

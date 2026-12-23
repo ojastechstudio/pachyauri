@@ -86,7 +86,7 @@ export class ProductsService {
     if (query.search?.trim()) {
       const term = `%${query.search.trim().toLowerCase()}%`;
       qb.andWhere(
-        '(LOWER(p.name) LIKE :term OR LOWER(COALESCE(p.nameNp, \'\')) LIKE :term OR LOWER(COALESCE(p.shortDescription, \'\')) LIKE :term OR LOWER(COALESCE(p.description, \'\')) LIKE :term OR LOWER(COALESCE(p.material, \'\')) LIKE :term OR LOWER(p.sku) LIKE :term OR LOWER(COALESCE(p.colorway, \'\')) LIKE :term OR LOWER(COALESCE(collection.name, \'\')) LIKE :term OR LOWER(COALESCE(CAST(p.tags AS text), \'\')) LIKE :term)',
+        '(LOWER(p.name) LIKE :term OR LOWER(COALESCE(p.nameNp, \'\')) LIKE :term OR LOWER(COALESCE(p.shortDescription, \'\')) LIKE :term OR LOWER(COALESCE(p.description, \'\')) LIKE :term OR LOWER(COALESCE(p.material, \'\')) LIKE :term OR LOWER(COALESCE(p.sku, \'\')) LIKE :term OR LOWER(COALESCE(p.colorway, \'\')) LIKE :term OR LOWER(COALESCE(collection.name, \'\')) LIKE :term OR LOWER(COALESCE(CAST(p.tags AS text), \'\')) LIKE :term)',
         { term },
       );
     }
@@ -227,7 +227,7 @@ export class ProductsService {
     const product = this.productRepo.create({
       ...rest,
       slug: rest.slug.trim().toLowerCase(),
-      sku: rest.sku.trim().toUpperCase(),
+      sku: rest.sku?.trim() ? rest.sku.trim().toUpperCase() : null,
       status: resolvedStatus,
       isActive: resolvedIsActive,
       currency: rest.currency?.trim() || 'NPR',
@@ -283,7 +283,9 @@ export class ProductsService {
       ...rest,
       ...statusPatch,
       ...(rest.slug ? { slug: rest.slug.trim().toLowerCase() } : {}),
-      ...(rest.sku ? { sku: rest.sku.trim().toUpperCase() } : {}),
+      ...(rest.sku !== undefined
+        ? { sku: rest.sku?.trim() ? rest.sku.trim().toUpperCase() : null }
+        : {}),
       ...(rest.currency !== undefined
         ? { currency: rest.currency?.trim() || 'NPR' }
         : {}),

@@ -181,7 +181,8 @@ export function SearchModal({
                       {prod.name}
                     </p>
                     <p className="text-[11px] text-stone-muted">
-                      {prod.collection?.name || 'Handwoven'} · {prod.sku}
+                      {prod.collection?.name || 'Handwoven'}
+                      {prod.sku ? ` · ${prod.sku}` : ''}
                     </p>
                   </div>
                   <div className="text-right">

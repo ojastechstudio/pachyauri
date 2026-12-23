@@ -221,7 +221,7 @@ export interface ProductColorOptionDto {
 export interface ProductDto {
   id: string;
   slug: string;
-  sku: string;
+  sku?: string | null;
   name: string;
   nameNp?: string | null;
   priceNpr: number;

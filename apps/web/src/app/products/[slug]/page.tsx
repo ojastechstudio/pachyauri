@@ -65,7 +65,7 @@ export default async function ProductDetailPage({
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    sku: product.sku,
+    sku: product.sku || undefined,
     description: product.shortDescription || product.description,
     image: product.images.map((i) => i.url),
     brand: { '@type': 'Brand', name: 'Pachhyauri' },
@@ -114,8 +114,12 @@ export default async function ProductDetailPage({
           <div className="flex flex-col justify-center lg:col-span-6">
             <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-brand">
               <span>{product.collection?.name || 'Handwoven Edit'}</span>
-              <span className="text-stone-border">•</span>
-              <span className="text-stone-muted">SKU: {product.sku}</span>
+              {product.sku ? (
+                <>
+                  <span className="text-stone-border">•</span>
+                  <span className="text-stone-muted">SKU: {product.sku}</span>
+                </>
+              ) : null}
             </div>
 
             <h1 className="mt-3 font-serif text-4xl font-normal text-espresso sm:text-5xl">
@@ -254,9 +258,7 @@ export default async function ProductDetailPage({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-brand" />
                 <span>
-                  {product.stockCount > 0
-                    ? `In stock (${product.stockCount} available)`
-                    : 'Made to order via WhatsApp'}
+                  {product.stockCount > 0 ? 'In Stock' : 'Out of Stock'}
                 </span>
               </div>
               <div className="flex items-center gap-2">

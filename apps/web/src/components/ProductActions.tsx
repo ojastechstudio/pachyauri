@@ -33,7 +33,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
         slug: product.slug,
         productUrl: `${siteUrl}/products/${product.slug}`,
         name: product.name,
-        sku: product.sku,
+        sku: product.sku ?? undefined,
         quantity: qty,
         priceNpr: product.priceNpr,
         compareAtPriceNpr: product.compareAtPriceNpr,

@@ -74,7 +74,7 @@ export default function AdminProductsPage() {
     const list = products.filter((p) => {
       if (term) {
         const tagText = (p.tags ?? []).join(' ').toLowerCase();
-        const hay = `${p.name} ${p.nameNp || ''} ${p.sku} ${p.slug} ${tagText}`.toLowerCase();
+        const hay = `${p.name} ${p.nameNp || ''} ${p.sku || ''} ${p.slug} ${tagText}`.toLowerCase();
         if (!hay.includes(term)) return false;
       }
 
@@ -90,13 +90,7 @@ export default function AdminProductsPage() {
       const status = resolveProductStatus(p.status, p.isActive);
       if (filters.status !== 'ALL' && status !== filters.status) return false;
 
-      if (filters.stock === 'IN_STOCK' && p.stockCount <= 5) return false;
-      if (
-        filters.stock === 'LOW_STOCK' &&
-        (p.stockCount <= 0 || p.stockCount > 5)
-      ) {
-        return false;
-      }
+      if (filters.stock === 'IN_STOCK' && p.stockCount <= 0) return false;
       if (filters.stock === 'OUT_OF_STOCK' && p.stockCount > 0) return false;
 
       if (
@@ -134,12 +128,6 @@ export default function AdminProductsPage() {
         break;
       case 'NAME_ASC':
         sorted.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'STOCK_ASC':
-        sorted.sort((a, b) => a.stockCount - b.stockCount);
-        break;
-      case 'STOCK_DESC':
-        sorted.sort((a, b) => b.stockCount - a.stockCount);
         break;
       case 'ORDER':
       default:

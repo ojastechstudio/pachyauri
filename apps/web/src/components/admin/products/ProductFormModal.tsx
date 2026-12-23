@@ -239,7 +239,6 @@ export function ProductFormModal({
     const next: Record<string, string> = {};
     if (!form.name.trim()) next.name = 'Product name is required.';
     if (!form.slug.trim()) next.slug = 'URL slug is required.';
-    if (!form.sku.trim()) next.sku = 'SKU is required.';
 
     const price = Number(form.priceNpr);
     if (form.priceNpr === '' || Number.isNaN(price) || price < 0) {
@@ -254,11 +253,6 @@ export function ProductFormModal({
         next.compareAtPriceNpr =
           'Compare-at price must be greater than base price.';
       }
-    }
-
-    const stock = Number(form.stockCount);
-    if (form.stockCount === '' || Number.isNaN(stock) || stock < 0) {
-      next.stockCount = 'Stock count must be 0 or higher.';
     }
 
     setErrors(next);
@@ -278,7 +272,7 @@ export function ProductFormModal({
         name: form.name.trim(),
         nameNp: form.nameNp.trim() || null,
         slug: slugify(form.slug),
-        sku: form.sku.trim().toUpperCase(),
+        sku: form.sku.trim() ? form.sku.trim().toUpperCase() : null,
         priceNpr: Math.round(Number(form.priceNpr)),
         compareAtPriceNpr: form.compareAtPriceNpr.trim()
           ? Math.round(Number(form.compareAtPriceNpr))
@@ -295,7 +289,7 @@ export function ProductFormModal({
         dimensions: form.dimensions.trim() || null,
         origin: form.origin.trim() || null,
         careInstructions: form.careInstructions.trim() || null,
-        stockCount: Math.max(0, Math.round(Number(form.stockCount) || 0)),
+        stockCount: Number(form.stockCount) > 0 ? Math.round(Number(form.stockCount)) : 0,
         displayOrder: Math.max(0, Math.round(Number(form.displayOrder) || 0)),
         shortDescription: form.shortDescription.trim() || null,
         description: form.description || null,
@@ -444,18 +438,15 @@ export function ProductFormModal({
             </div>
             <div>
               <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                SKU *
+                SKU (Optional)
               </label>
               <input
                 type="text"
                 value={form.sku}
                 onChange={(e) => setField('sku', e.target.value)}
-                placeholder="PCH-SHW-001"
-                className={inputCls(errors.sku)}
+                placeholder="PCH-SHW-001 (optional)"
+                className={inputCls()}
               />
-              {errors.sku ? (
-                <p className="mt-1 text-[10px] text-red-600">{errors.sku}</p>
-              ) : null}
             </div>
           </div>
 
@@ -661,20 +652,21 @@ export function ProductFormModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="text-[10px] uppercase tracking-wider text-stone-muted">
-                Stock Count *
+                Availability
               </label>
-              <input
-                type="number"
-                min={0}
-                value={form.stockCount}
-                onChange={(e) => setField('stockCount', e.target.value)}
-                className={inputCls(errors.stockCount)}
-              />
-              {errors.stockCount ? (
-                <p className="mt-1 text-[10px] text-red-600">
-                  {errors.stockCount}
-                </p>
-              ) : null}
+              <select
+                value={Number(form.stockCount) > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK'}
+                onChange={(e) =>
+                  setField(
+                    'stockCount',
+                    e.target.value === 'IN_STOCK' ? '10' : '0',
+                  )
+                }
+                className={inputCls()}
+              >
+                <option value="IN_STOCK">In Stock</option>
+                <option value="OUT_OF_STOCK">Out of Stock</option>
+              </select>
             </div>
             <div>
               <label className="text-[10px] uppercase tracking-wider text-stone-muted">

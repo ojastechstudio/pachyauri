@@ -19,8 +19,8 @@ export class ProductEntity {
   @Column({ unique: true })
   slug: string;
 
-  @Column({ unique: true })
-  sku: string;
+  @Column({ type: 'varchar', unique: true, nullable: true })
+  sku: string | null;
 
   @Column()
   name: string;
