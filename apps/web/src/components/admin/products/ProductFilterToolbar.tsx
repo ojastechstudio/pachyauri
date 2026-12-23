@@ -158,7 +158,11 @@ export function ProductFilterToolbar({
         <p className="text-stone-muted">
           Showing <strong className="text-espresso">{shownCount}</strong> of{' '}
           <strong className="text-espresso">{totalCount}</strong> products
-          {isFiltered ? ' (drag-and-drop paused while filtered/sorted)' : ''}
+          {filters.sort !== 'ORDER'
+            ? ' (switch Sort to Display Order to drag-reorder)'
+            : isFiltered
+              ? ' (drag rows or edit numbers to reorder this filtered list)'
+              : ''}
         </p>
 
         <div className="flex flex-wrap items-center gap-2.5">

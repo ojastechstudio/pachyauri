@@ -149,13 +149,7 @@ export default function AdminProductsPage() {
     return sorted;
   }, [products, filters]);
 
-  const canDragReorder =
-    !filters.search.trim() &&
-    !filters.categoryId &&
-    filters.status === 'ALL' &&
-    filters.stock === 'ALL' &&
-    filters.featured === 'ALL' &&
-    filters.sort === 'ORDER';
+  const canDragReorder = filters.sort === 'ORDER';
 
   const setBusy = (id: string, busy: boolean) => {
     setBusyIds((prev) => {
@@ -168,17 +162,46 @@ export default function AdminProductsPage() {
 
   const handleDragDrop = async (fromIdx: number, toIdx: number) => {
     const prev = products;
-    const next = [...filteredProducts];
-    const [moved] = next.splice(fromIdx, 1);
-    next.splice(toIdx, 0, moved);
-    const reindexed = next.map((p, i) => ({ ...p, displayOrder: i + 1 }));
-    setProducts(reindexed);
-    syncOrderDraft(reindexed);
+
+    // Assign distinct sequential base slots 1..N across all products
+    const sortedAll = [...products].sort((a, b) => a.displayOrder - b.displayOrder);
+    const baseOrderMap = new Map<string, number>();
+    sortedAll.forEach((p, idx) => {
+      baseOrderMap.set(p.id, idx + 1);
+    });
+
+    // Preserve the exact global slot numbers occupied by the visible (filtered) items
+    const visibleSlots = filteredProducts
+      .map((p) => baseOrderMap.get(p.id) ?? 0)
+      .sort((a, b) => a - b);
+
+    const reorderedVisible = [...filteredProducts];
+    const [moved] = reorderedVisible.splice(fromIdx, 1);
+    reorderedVisible.splice(toIdx, 0, moved);
+
+    reorderedVisible.forEach((p, idx) => {
+      baseOrderMap.set(p.id, visibleSlots[idx] ?? idx + 1);
+    });
+
+    const merged = products
+      .map((p) => ({
+        ...p,
+        displayOrder: baseOrderMap.get(p.id) ?? p.displayOrder,
+      }))
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+
+    setProducts(merged);
+    syncOrderDraft(merged);
 
     try {
       await adminFetch('/admin/products/reorder', {
         method: 'PATCH',
-        body: JSON.stringify({ orderedIds: reindexed.map((p) => p.id) }),
+        body: JSON.stringify({
+          items: merged.map((p) => ({
+            id: p.id,
+            displayOrder: p.displayOrder,
+          })),
+        }),
       });
       toast.success('Product order updated.');
       router.refresh();

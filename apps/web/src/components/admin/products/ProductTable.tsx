@@ -97,7 +97,7 @@ export function ProductTable({
                       title={
                         canDragReorder
                           ? 'Drag to reorder'
-                          : 'Clear filters & sort by Display Order to drag'
+                          : 'Switch Sort to Display Order to drag-reorder'
                       }
                       className={
                         canDragReorder
