@@ -7,7 +7,7 @@ import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import type { CollageImageDto, PageContentDto, ReelItemDto } from '@pachyauri/types';
 import { Film, GripVertical, Plus, Trash2, Upload } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
-import { adminFetch } from '@/lib/admin-api';
+import { adminFetch, uploadAdminMedia } from '@/lib/admin-api';
 
 export default function AdminPagesPage() {
   const router = useRouter();
@@ -49,12 +49,7 @@ export default function AdminPagesPage() {
   };
 
   const uploadMedia = async (file: File): Promise<string> => {
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await adminFetch<{ url: string }>('/media/upload', {
-      method: 'POST',
-      body: fd,
-    });
+    const res = await uploadAdminMedia(file);
     return res.url;
   };
 

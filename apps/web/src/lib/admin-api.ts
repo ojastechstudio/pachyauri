@@ -76,7 +76,11 @@ export async function adminFetch<T>(
       ADMIN_GET_CACHE.set(cacheKey, { data, ts: Date.now() });
     } else {
       clearAdminCache();
-      if (path !== '/auth/login' && typeof window !== 'undefined') {
+      if (
+        path !== '/auth/login' &&
+        !path.startsWith('/media/') &&
+        typeof window !== 'undefined'
+      ) {
         fetch('/api/revalidate', {
           method: 'POST',
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -97,4 +101,83 @@ export async function adminFetch<T>(
   }
 
   return requestPromise;
+}
+
+type UploadSignatureResponse =
+  | { mode: 'backend' }
+  | {
+      mode: 'cloudinary';
+      cloudName: string;
+      apiKey: string;
+      folder: string;
+      timestamp: number;
+      signature: string;
+      resourceType: 'image' | 'video';
+    };
+
+export async function uploadAdminMedia(file: File): Promise<{
+  url: string;
+  publicId?: string | null;
+  storage: 'cloudinary' | 'local';
+  resourceType: 'image' | 'video';
+}> {
+  const isVideo = file.type.startsWith('video/');
+  const isImage = file.type.startsWith('image/');
+  if (!isImage && !isVideo) {
+    throw new Error('Only image or video uploads are allowed.');
+  }
+
+  const resourceType: 'image' | 'video' = isVideo ? 'video' : 'image';
+  const sig = await adminFetch<UploadSignatureResponse>('/media/signature', {
+    method: 'POST',
+    body: JSON.stringify({ resourceType }),
+  });
+
+  if (sig.mode === 'cloudinary') {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('api_key', sig.apiKey);
+    fd.append('timestamp', String(sig.timestamp));
+    fd.append('signature', sig.signature);
+    fd.append('folder', sig.folder);
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${sig.cloudName}/${sig.resourceType}/upload`,
+      {
+        method: 'POST',
+        body: fd,
+      },
+    );
+
+    const data = (await res.json().catch(() => ({}))) as {
+      secure_url?: string;
+      public_id?: string;
+      error?: { message?: string };
+    };
+
+    if (!res.ok || !data.secure_url) {
+      throw new Error(
+        data.error?.message || `Cloudinary upload failed (${res.status})`,
+      );
+    }
+
+    return {
+      url: data.secure_url,
+      publicId: data.public_id ?? null,
+      storage: 'cloudinary',
+      resourceType,
+    };
+  }
+
+  const fd = new FormData();
+  fd.append('file', file);
+  return adminFetch<{
+    url: string;
+    publicId?: string | null;
+    storage: 'cloudinary' | 'local';
+    resourceType: 'image' | 'video';
+  }>('/media/upload', {
+    method: 'POST',
+    body: fd,
+  });
 }

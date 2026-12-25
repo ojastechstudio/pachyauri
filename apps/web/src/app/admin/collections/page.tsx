@@ -7,7 +7,7 @@ import { GripVertical, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-re
 import { AdminModal } from '@/components/admin/ui/AdminModal';
 import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
-import { adminFetch } from '@/lib/admin-api';
+import { adminFetch, uploadAdminMedia } from '@/lib/admin-api';
 
 interface CollectionFormState {
   id?: string;
@@ -148,12 +148,7 @@ export default function AdminCollectionsPage() {
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await adminFetch<{ url: string }>('/media/upload', {
-        method: 'POST',
-        body: fd,
-      });
+      const res = await uploadAdminMedia(file);
       setForm((f) => ({ ...f, imageUrl: res.url }));
       toast.success('Collection image uploaded.');
     } catch (err) {

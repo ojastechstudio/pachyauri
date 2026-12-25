@@ -10,20 +10,27 @@ export class MediaService {
   private readonly logger = new Logger(MediaService.name);
   private readonly useCloudinary: boolean;
   private readonly folder: string;
+  private readonly cloudName: string;
+  private readonly apiKey: string;
+  private readonly apiSecret: string;
   private readonly uploadDir: string;
   private readonly apiPublicUrl: string;
 
   constructor(private readonly config: ConfigService) {
-    const cloudName = this.config.get<string>('CLOUDINARY_CLOUD_NAME', '').trim();
-    const apiKey = this.config.get<string>('CLOUDINARY_API_KEY', '').trim();
-    const apiSecret = this.config.get<string>('CLOUDINARY_API_SECRET', '').trim();
+    this.cloudName = this.config.get<string>('CLOUDINARY_CLOUD_NAME', '').trim();
+    this.apiKey = this.config.get<string>('CLOUDINARY_API_KEY', '').trim();
+    this.apiSecret = this.config.get<string>('CLOUDINARY_API_SECRET', '').trim();
     this.folder = this.config.get<string>('CLOUDINARY_FOLDER', 'pachyauri');
     this.apiPublicUrl = this.config
       .get<string>('API_PUBLIC_URL', 'http://localhost:4000')
       .replace(/\/$/, '');
     this.uploadDir = path.resolve(process.cwd(), 'uploads');
-    if (cloudName && apiKey && apiSecret) {
-      cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
+    if (this.cloudName && this.apiKey && this.apiSecret) {
+      cloudinary.config({
+        cloud_name: this.cloudName,
+        api_key: this.apiKey,
+        api_secret: this.apiSecret,
+      });
       this.useCloudinary = true;
       this.logger.log('Media storage initialized with Cloudinary.');
     } else {
@@ -42,6 +49,41 @@ export class MediaService {
         'Cloudinary credentials missing; using local /uploads fallback.',
       );
     }
+  }
+
+  getUploadSignature(resourceType: 'image' | 'video' = 'image'):
+    | { mode: 'backend' }
+    | {
+        mode: 'cloudinary';
+        cloudName: string;
+        apiKey: string;
+        folder: string;
+        timestamp: number;
+        signature: string;
+        resourceType: 'image' | 'video';
+      } {
+    if (!this.useCloudinary) {
+      return { mode: 'backend' };
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = cloudinary.utils.api_sign_request(
+      {
+        folder: this.folder,
+        timestamp,
+      },
+      this.apiSecret,
+    );
+
+    return {
+      mode: 'cloudinary',
+      cloudName: this.cloudName,
+      apiKey: this.apiKey,
+      folder: this.folder,
+      timestamp,
+      signature,
+      resourceType,
+    };
   }
 
   async uploadFile(file: Express.Multer.File): Promise<{

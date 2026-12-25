@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { GripVertical, Star, Trash2, Upload } from 'lucide-react';
-import { adminFetch } from '@/lib/admin-api';
+import { uploadAdminMedia } from '@/lib/admin-api';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 
 export interface ProductImageDraft {
@@ -31,12 +31,7 @@ export function ProductImageManager({
     try {
       const uploaded: ProductImageDraft[] = [];
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await adminFetch<{ url: string; publicId?: string | null }>(
-          '/media/upload',
-          { method: 'POST', body: fd },
-        );
+        const res = await uploadAdminMedia(file);
         uploaded.push({
           url: res.url,
           cloudinaryPublicId: res.publicId ?? null,

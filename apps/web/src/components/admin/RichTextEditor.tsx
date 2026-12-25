@@ -27,7 +27,7 @@ import {
   Undo2,
   Redo2,
 } from 'lucide-react';
-import { adminFetch } from '@/lib/admin-api';
+import { uploadAdminMedia } from '@/lib/admin-api';
 
 const ResizableImage = Image.extend({
   addAttributes() {
@@ -175,12 +175,7 @@ export function RichTextEditor({
   const handleUploadInlineImage = async (file: File) => {
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const uploaded = await adminFetch<{ url: string }>('/media/upload', {
-        method: 'POST',
-        body: fd,
-      });
+      const uploaded = await uploadAdminMedia(file);
       setDraftPhotoUrl(uploaded.url);
       if (!draftPhotoAlt) setDraftPhotoAlt(file.name.replace(/\.[^.]+$/, ''));
     } catch (err) {

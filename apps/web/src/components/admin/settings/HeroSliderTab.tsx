@@ -5,7 +5,7 @@ import type { HeroSectionDto, HeroSlideDto } from '@pachyauri/types';
 import { GripVertical, Plus, Trash2, Upload } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
-import { adminFetch } from '@/lib/admin-api';
+import { uploadAdminMedia } from '@/lib/admin-api';
 
 export function HeroSliderTab({
   hero,
@@ -25,12 +25,7 @@ export function HeroSliderTab({
   const uploadSlideImage = async (idx: number, file: File) => {
     setUploadingIdx(idx);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await adminFetch<{ url: string }>('/media/upload', {
-        method: 'POST',
-        body: fd,
-      });
+      const res = await uploadAdminMedia(file);
       const next = [...slides];
       next[idx] = { ...next[idx], imageUrl: res.url };
       onSlidesChange(next);

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Post,
   UploadedFile,
@@ -18,6 +19,15 @@ import { MediaService } from './media.service';
 @Controller('media')
 export class MediaController {
   constructor(private readonly mediaService: MediaService) {}
+
+  @Post('signature')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermission('uploadMedia')
+  getSignature(@Body() body?: { resourceType?: 'image' | 'video' }) {
+    return this.mediaService.getUploadSignature(
+      body?.resourceType === 'video' ? 'video' : 'image',
+    );
+  }
 
   @Post('upload')
   @UseGuards(JwtAuthGuard, PermissionsGuard)

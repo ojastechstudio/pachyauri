@@ -5,7 +5,7 @@ import type { OwnerProfileDto } from '@pachyauri/types';
 import { Upload } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
-import { adminFetch } from '@/lib/admin-api';
+import { uploadAdminMedia } from '@/lib/admin-api';
 import { SocialLinksEditor } from './SocialLinksEditor';
 
 export function FounderProfileTab({
@@ -21,12 +21,7 @@ export function FounderProfileTab({
   const uploadOwnerPhoto = async (file: File) => {
     setUploadingPhoto(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await adminFetch<{ url: string }>('/media/upload', {
-        method: 'POST',
-        body: fd,
-      });
+      const res = await uploadAdminMedia(file);
       onChange({ ...owner, photoUrl: res.url });
       toast.success('Founder photo uploaded.');
     } catch (err) {
