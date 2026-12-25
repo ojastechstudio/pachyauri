@@ -19,6 +19,31 @@ export function getAdminToken(): string | null {
   return localStorage.getItem(ADMIN_TOKEN_KEY);
 }
 
+const CLOUDINARY_IMAGE_UPLOAD_RE =
+  /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i;
+
+export function toCloudinaryThumb(
+  url: string,
+  width: number,
+  height?: number,
+): string {
+  if (!url) return url;
+  const match = url.match(CLOUDINARY_IMAGE_UPLOAD_RE);
+  if (!match) return url;
+  const [, prefix, rest] = match;
+  const firstSegment = rest.split('/', 1)[0] || '';
+  if (
+    !/^v\d+$/.test(firstSegment) &&
+    (firstSegment.includes(',') || /(^|[,_])(w_|f_|q_|c_)/.test(firstSegment))
+  ) {
+    return url;
+  }
+  const transform = `f_auto,q_auto,w_${width}${
+    height ? `,h_${height},c_fill` : ',c_limit'
+  }`;
+  return `${prefix}${transform}/${rest}`;
+}
+
 export async function adminFetch<T>(
   path: string,
   options: RequestInit = {},

@@ -67,6 +67,7 @@ export function RichTextEditor({
   const [draftPhotoAlign, setDraftPhotoAlign] = useState<'left' | 'center' | 'right'>('center');
   const [selectedWidth, setSelectedWidth] = useState('75%');
   const [selectedAlign, setSelectedAlign] = useState<'center' | 'left' | 'right'>('center');
+  const lastEmittedHtmlRef = useRef<string>(value || '');
 
   useEffect(() => {
     if (!showColors) return;
@@ -111,7 +112,9 @@ export function RichTextEditor({
       },
     },
     onUpdate: ({ editor: ed }) => {
-      onChange(ed.getHTML());
+      const html = ed.getHTML();
+      lastEmittedHtmlRef.current = html;
+      onChange(html);
     },
     onSelectionUpdate: ({ editor: ed }) => {
       if (ed.isActive('image')) {
@@ -131,8 +134,11 @@ export function RichTextEditor({
 
   useEffect(() => {
     if (!editor) return;
-    if (value !== editor.getHTML()) {
-      editor.commands.setContent(value || '', false);
+    const nextValue = value || '';
+    if (nextValue === lastEmittedHtmlRef.current) return;
+    lastEmittedHtmlRef.current = nextValue;
+    if (nextValue !== editor.getHTML()) {
+      editor.commands.setContent(nextValue, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, editor]);

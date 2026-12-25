@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   BRAND_COLOR_SWATCHES,
   type ProductColorOptionDto,
@@ -15,7 +15,7 @@ function normalizeHex(raw: string): string {
   return withHash.toUpperCase();
 }
 
-export function ProductColorsEditor({
+export const ProductColorsEditor = memo(function ProductColorsEditor({
   colors,
   onChange,
 }: {
@@ -214,4 +214,4 @@ export function ProductColorsEditor({
       )}
     </section>
   );
-}
+});

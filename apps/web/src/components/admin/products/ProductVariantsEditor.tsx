@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type {
   ProductAttributeDto,
   ProductVariantOptionDto,
 } from '@pachyauri/types';
 import { Plus, Trash2, X } from 'lucide-react';
 
-export function ProductVariantsEditor({
+export const ProductVariantsEditor = memo(function ProductVariantsEditor({
   variants,
   onVariantsChange,
   attributes,
@@ -233,4 +233,4 @@ export function ProductVariantsEditor({
       </div>
     </div>
   );
-}
+});

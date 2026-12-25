@@ -1,13 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type {
   CollectionDto,
   ProductDto,
   ProductStatus,
 } from '@pachyauri/types';
-import { Plus, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Save } from 'lucide-react';
 import {
   DEFAULT_PRODUCT_FILTERS,
   ProductFilterToolbar,
@@ -21,7 +26,6 @@ import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import { adminFetch } from '@/lib/admin-api';
 
 export default function AdminProductsPage() {
-  const router = useRouter();
   const toast = useAdminToast();
 
   const [products, setProducts] = useState<ProductDto[]>([]);
@@ -30,6 +34,9 @@ export default function AdminProductsPage() {
   const [filters, setFilters] = useState<ProductFilterState>(
     DEFAULT_PRODUCT_FILTERS,
   );
+  const deferredSearch = useDeferredValue(filters.search);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(25);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDto | null>(null);
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
@@ -69,8 +76,20 @@ export default function AdminProductsPage() {
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [
+    deferredSearch,
+    filters.categoryId,
+    filters.status,
+    filters.stock,
+    filters.featured,
+    filters.sort,
+    pageSize,
+  ]);
+
   const filteredProducts = useMemo(() => {
-    const term = filters.search.trim().toLowerCase();
+    const term = deferredSearch.trim().toLowerCase();
     const list = products.filter((p) => {
       if (term) {
         const tagText = (p.tags ?? []).join(' ').toLowerCase();
@@ -135,98 +154,145 @@ export default function AdminProductsPage() {
         break;
     }
     return sorted;
-  }, [products, filters]);
+  }, [
+    products,
+    deferredSearch,
+    filters.categoryId,
+    filters.status,
+    filters.stock,
+    filters.featured,
+    filters.sort,
+  ]);
+
+  const totalPages =
+    pageSize === 0
+      ? 1
+      : Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pageOffset = pageSize === 0 ? 0 : (safePage - 1) * pageSize;
+
+  const pagedProducts = useMemo(() => {
+    if (pageSize === 0) return filteredProducts;
+    return filteredProducts.slice(pageOffset, pageOffset + pageSize);
+  }, [filteredProducts, pageOffset, pageSize]);
 
   const canDragReorder = filters.sort === 'ORDER';
 
-  const setBusy = (id: string, busy: boolean) => {
+  const setBusy = useCallback((id: string, busy: boolean) => {
     setBusyIds((prev) => {
       const next = new Set(prev);
       if (busy) next.add(id);
       else next.delete(id);
       return next;
     });
-  };
+  }, []);
 
-  const handleDragDrop = async (fromIdx: number, toIdx: number) => {
-    const prev = products;
+  const handleOrderDraftChange = useCallback((id: string, val: string) => {
+    setOrderDraft((prev) => ({ ...prev, [id]: val }));
+    setOrderDirty(true);
+  }, []);
 
-    // Assign distinct sequential base slots 1..N across all products
-    const sortedAll = [...products].sort((a, b) => a.displayOrder - b.displayOrder);
-    const baseOrderMap = new Map<string, number>();
-    sortedAll.forEach((p, idx) => {
-      baseOrderMap.set(p.id, idx + 1);
-    });
+  const handleDragDrop = useCallback(
+    async (fromIdx: number, toIdx: number) => {
+      const globalFromIdx = pageOffset + fromIdx;
+      const globalToIdx = pageOffset + toIdx;
+      if (globalFromIdx === globalToIdx) return;
 
-    // Preserve the exact global slot numbers occupied by the visible (filtered) items
-    const visibleSlots = filteredProducts
-      .map((p) => baseOrderMap.get(p.id) ?? 0)
-      .sort((a, b) => a - b);
+      const prev = products;
+      const prevOrderById = new Map(prev.map((p) => [p.id, p.displayOrder]));
 
-    const reorderedVisible = [...filteredProducts];
-    const [moved] = reorderedVisible.splice(fromIdx, 1);
-    reorderedVisible.splice(toIdx, 0, moved);
-
-    reorderedVisible.forEach((p, idx) => {
-      baseOrderMap.set(p.id, visibleSlots[idx] ?? idx + 1);
-    });
-
-    const merged = products
-      .map((p) => ({
-        ...p,
-        displayOrder: baseOrderMap.get(p.id) ?? p.displayOrder,
-      }))
-      .sort((a, b) => a.displayOrder - b.displayOrder);
-
-    setProducts(merged);
-    syncOrderDraft(merged);
-
-    try {
-      await adminFetch('/admin/products/reorder', {
-        method: 'PATCH',
-        body: JSON.stringify({
-          items: merged.map((p) => ({
-            id: p.id,
-            displayOrder: p.displayOrder,
-          })),
-        }),
-      });
-      toast.success('Product order updated.');
-      router.refresh();
-    } catch (err) {
-      setProducts(prev);
-      syncOrderDraft(prev);
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to update order.',
+      // Assign distinct sequential base slots 1..N across all products
+      const sortedAll = [...products].sort(
+        (a, b) => a.displayOrder - b.displayOrder,
       );
-    }
-  };
+      const baseOrderMap = new Map<string, number>();
+      sortedAll.forEach((p, idx) => {
+        baseOrderMap.set(p.id, idx + 1);
+      });
+
+      // Preserve the exact global slot numbers occupied by the visible (filtered) items
+      const visibleSlots = filteredProducts
+        .map((p) => baseOrderMap.get(p.id) ?? 0)
+        .sort((a, b) => a - b);
+
+      const reorderedVisible = [...filteredProducts];
+      const [moved] = reorderedVisible.splice(globalFromIdx, 1);
+      if (!moved) return;
+      reorderedVisible.splice(globalToIdx, 0, moved);
+
+      reorderedVisible.forEach((p, idx) => {
+        baseOrderMap.set(p.id, visibleSlots[idx] ?? idx + 1);
+      });
+
+      const merged = products
+        .map((p) => ({
+          ...p,
+          displayOrder: baseOrderMap.get(p.id) ?? p.displayOrder,
+        }))
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+
+      const changedItems = merged
+        .filter((p) => prevOrderById.get(p.id) !== p.displayOrder)
+        .map((p) => ({ id: p.id, displayOrder: p.displayOrder }));
+
+      if (changedItems.length === 0) return;
+
+      setProducts(merged);
+      syncOrderDraft(merged);
+
+      try {
+        await adminFetch('/admin/products/reorder', {
+          method: 'PATCH',
+          body: JSON.stringify({ items: changedItems }),
+        });
+        toast.success('Product order updated.');
+      } catch (err) {
+        setProducts(prev);
+        syncOrderDraft(prev);
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to update order.',
+        );
+      }
+    },
+    [filteredProducts, pageOffset, products, syncOrderDraft, toast],
+  );
 
   const handleSaveOrderNumbers = async () => {
-    setSavingOrder(true);
-    try {
-      const items = products.map((p) => ({
+    const changedItems = products
+      .map((p) => ({
         id: p.id,
+        prevOrder: p.displayOrder,
         displayOrder: Math.max(
           0,
           Math.round(Number(orderDraft[p.id] ?? p.displayOrder) || 0),
         ),
-      }));
+      }))
+      .filter((item) => item.displayOrder !== item.prevOrder)
+      .map(({ id, displayOrder }) => ({ id, displayOrder }));
+
+    if (changedItems.length === 0) {
+      setOrderDirty(false);
+      return;
+    }
+
+    setSavingOrder(true);
+    try {
       await adminFetch('/admin/products/reorder', {
         method: 'PATCH',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items: changedItems }),
       });
+      const changedMap = new Map(
+        changedItems.map((i) => [i.id, i.displayOrder]),
+      );
       const updated = products
         .map((p) => ({
           ...p,
-          displayOrder:
-            items.find((i) => i.id === p.id)?.displayOrder ?? p.displayOrder,
+          displayOrder: changedMap.get(p.id) ?? p.displayOrder,
         }))
         .sort((a, b) => a.displayOrder - b.displayOrder);
       setProducts(updated);
       syncOrderDraft(updated);
       toast.success('Display order numbers saved.');
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Failed to save order numbers.',
@@ -236,83 +302,88 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleQuickStatus = async (
-    product: ProductDto,
-    status: ProductStatus,
-  ) => {
-    setBusy(product.id, true);
-    try {
-      const updated = await adminFetch<ProductDto>(
-        `/admin/products/${product.id}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ status, isActive: status === 'ACTIVE' }),
-        },
-      );
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? updated : p)),
-      );
-      toast.success(`"${product.name}" set to ${status}.`);
-      router.refresh();
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to update status.',
-      );
-    } finally {
-      setBusy(product.id, false);
-    }
-  };
+  const handleQuickStatus = useCallback(
+    async (product: ProductDto, status: ProductStatus) => {
+      setBusy(product.id, true);
+      try {
+        const updated = await adminFetch<ProductDto>(
+          `/admin/products/${product.id}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ status, isActive: status === 'ACTIVE' }),
+          },
+        );
+        setProducts((prev) =>
+          prev.map((p) => (p.id === product.id ? updated : p)),
+        );
+        toast.success(`"${product.name}" set to ${status}.`);
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to update status.',
+        );
+      } finally {
+        setBusy(product.id, false);
+      }
+    },
+    [setBusy, toast],
+  );
 
-  const handleQuickToggle = async (
-    product: ProductDto,
-    field: 'isSignature' | 'isCurated',
-  ) => {
-    const nextValue = !product[field];
-    setBusy(product.id, true);
-    try {
-      const updated = await adminFetch<ProductDto>(
-        `/admin/products/${product.id}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ [field]: nextValue }),
-        },
-      );
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? updated : p)),
-      );
-      toast.success(
-        `${field === 'isSignature' ? 'Signature' : 'Curated'} ${
-          nextValue ? 'enabled' : 'removed'
-        } for "${product.name}".`,
-      );
-      router.refresh();
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to update placement.',
-      );
-    } finally {
-      setBusy(product.id, false);
-    }
-  };
+  const handleQuickToggle = useCallback(
+    async (product: ProductDto, field: 'isSignature' | 'isCurated') => {
+      const nextValue = !product[field];
+      setBusy(product.id, true);
+      try {
+        const updated = await adminFetch<ProductDto>(
+          `/admin/products/${product.id}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ [field]: nextValue }),
+          },
+        );
+        setProducts((prev) =>
+          prev.map((p) => (p.id === product.id ? updated : p)),
+        );
+        toast.success(
+          `${field === 'isSignature' ? 'Signature' : 'Curated'} ${
+            nextValue ? 'enabled' : 'removed'
+          } for "${product.name}".`,
+        );
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to update placement.',
+        );
+      } finally {
+        setBusy(product.id, false);
+      }
+    },
+    [setBusy, toast],
+  );
 
-  const handleDelete = async (product: ProductDto) => {
-    if (!window.confirm(`Delete "${product.name}" permanently?`)) return;
-    setBusy(product.id, true);
-    try {
-      await adminFetch(`/admin/products/${product.id}`, { method: 'DELETE' });
-      setProducts((prev) => prev.filter((p) => p.id !== product.id));
-      toast.success(`Deleted "${product.name}".`);
-      router.refresh();
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to delete product.',
-      );
-    } finally {
-      setBusy(product.id, false);
-    }
-  };
+  const handleEdit = useCallback((product: ProductDto) => {
+    setEditingProduct(product);
+    setModalOpen(true);
+  }, []);
 
-  const handleSaved = (saved: ProductDto, isEdit: boolean) => {
+  const handleDelete = useCallback(
+    async (product: ProductDto) => {
+      if (!window.confirm(`Delete "${product.name}" permanently?`)) return;
+      setBusy(product.id, true);
+      try {
+        await adminFetch(`/admin/products/${product.id}`, { method: 'DELETE' });
+        setProducts((prev) => prev.filter((p) => p.id !== product.id));
+        toast.success(`Deleted "${product.name}".`);
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to delete product.',
+        );
+      } finally {
+        setBusy(product.id, false);
+      }
+    },
+    [setBusy, toast],
+  );
+
+  const handleSaved = useCallback((saved: ProductDto, isEdit: boolean) => {
     setProducts((prev) => {
       const next = isEdit
         ? prev.map((p) => (p.id === saved.id ? saved : p))
@@ -323,8 +394,13 @@ export default function AdminProductsPage() {
       ...prev,
       [saved.id]: String(saved.displayOrder),
     }));
-    router.refresh();
-  };
+  }, []);
+
+  const rangeStart = filteredProducts.length === 0 ? 0 : pageOffset + 1;
+  const rangeEnd = Math.min(
+    filteredProducts.length,
+    pageOffset + pagedProducts.length,
+  );
 
   return (
     <div className="space-y-6">
@@ -378,36 +454,90 @@ export default function AdminProductsPage() {
           ))}
         </div>
       ) : (
-        <ProductTable
-          products={filteredProducts}
-          canDragReorder={canDragReorder}
-          orderDraft={orderDraft}
-          onOrderDraftChange={(id, val) => {
-            setOrderDraft((prev) => ({ ...prev, [id]: val }));
-            setOrderDirty(true);
-          }}
-          onDragDrop={handleDragDrop}
-          busyIds={busyIds}
-          onQuickStatus={handleQuickStatus}
-          onQuickToggle={handleQuickToggle}
-          onEdit={(product) => {
-            setEditingProduct(product);
-            setModalOpen(true);
-          }}
-          onDelete={handleDelete}
-        />
+        <>
+          <ProductTable
+            products={pagedProducts}
+            canDragReorder={canDragReorder}
+            orderDraft={orderDraft}
+            onOrderDraftChange={handleOrderDraftChange}
+            onDragDrop={handleDragDrop}
+            busyIds={busyIds}
+            onQuickStatus={handleQuickStatus}
+            onQuickToggle={handleQuickToggle}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
+
+          {filteredProducts.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-stone-border bg-white px-4 py-3 text-[11px] text-stone-muted">
+              <p>
+                Showing <strong className="text-espresso">{rangeStart}</strong>–
+                <strong className="text-espresso">{rangeEnd}</strong> of{' '}
+                <strong className="text-espresso">
+                  {filteredProducts.length}
+                </strong>
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-1.5">
+                  <span>Per page:</span>
+                  <select
+                    aria-label="Products per page"
+                    value={pageSize}
+                    onChange={(e) => setPageSize(Number(e.target.value))}
+                    className="border border-stone-border bg-ivory/60 px-2 py-1 text-[11px] text-espresso focus:border-brand focus:outline-none"
+                  >
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                    <option value={0}>All</option>
+                  </select>
+                </label>
+
+                {totalPages > 1 ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="inline-flex h-7 items-center gap-1 border border-stone-border bg-white px-2 text-espresso hover:border-brand disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                    </button>
+                    <span className="px-1.5 text-espresso">
+                      Page <strong>{safePage}</strong> of{' '}
+                      <strong>{totalPages}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safePage >= totalPages}
+                      onClick={() =>
+                        setPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      className="inline-flex h-7 items-center gap-1 border border-stone-border bg-white px-2 text-espresso hover:border-brand disabled:opacity-40"
+                    >
+                      Next <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </>
       )}
 
-      <ProductFormModal
-        open={modalOpen}
-        product={editingProduct}
-        collections={collections}
-        onCollectionCreated={(col) =>
-          setCollections((prev) => [...prev, col])
-        }
-        onClose={() => setModalOpen(false)}
-        onSaved={handleSaved}
-      />
+      {modalOpen ? (
+        <ProductFormModal
+          open={modalOpen}
+          product={editingProduct}
+          collections={collections}
+          onCollectionCreated={(col) =>
+            setCollections((prev) => [...prev, col])
+          }
+          onClose={() => setModalOpen(false)}
+          onSaved={handleSaved}
+        />
+      ) : null}
     </div>
   );
 }

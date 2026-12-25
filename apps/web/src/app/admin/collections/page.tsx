@@ -1,13 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import type { CollectionDto } from '@pachyauri/types';
 import { GripVertical, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { AdminModal } from '@/components/admin/ui/AdminModal';
 import { AdminPageHeader } from '@/components/admin/ui/AdminPageHeader';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
-import { adminFetch, uploadAdminMedia } from '@/lib/admin-api';
+import { adminFetch, toCloudinaryThumb, uploadAdminMedia } from '@/lib/admin-api';
 
 interface CollectionFormState {
   id?: string;
@@ -41,7 +40,6 @@ function slugify(val: string) {
 }
 
 export default function AdminCollectionsPage() {
-  const router = useRouter();
   const toast = useAdminToast();
 
   const [collections, setCollections] = useState<CollectionDto[]>([]);
@@ -102,7 +100,6 @@ export default function AdminCollectionsPage() {
         body: JSON.stringify({ orderedIds: next.map((c) => c.id) }),
       });
       toast.success('Collection order updated.');
-      router.refresh();
     } catch (err) {
       setCollections(prev);
       toast.error(
@@ -135,7 +132,6 @@ export default function AdminCollectionsPage() {
       toast.success(
         `${field === 'isActive' ? 'Visibility' : 'Featured'} updated for "${c.name}".`,
       );
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Failed to update collection.',
@@ -197,7 +193,6 @@ export default function AdminCollectionsPage() {
         toast.success(`Created "${created.name}".`);
       }
       setShowModal(false);
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Failed to save collection.',
@@ -214,7 +209,6 @@ export default function AdminCollectionsPage() {
       await adminFetch(`/admin/collections/${c.id}`, { method: 'DELETE' });
       setCollections((prev) => prev.filter((item) => item.id !== c.id));
       toast.success(`Deleted "${c.name}".`);
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Failed to delete collection.',
@@ -299,8 +293,10 @@ export default function AdminCollectionsPage() {
             >
               <div className="relative aspect-[16/9] flex-shrink-0 overflow-hidden bg-stone-linen">
                 <img
-                  src={c.imageUrl}
+                  src={toCloudinaryThumb(c.imageUrl, 640, 360)}
                   alt={c.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
                 <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-sm bg-espresso/75 px-2 py-0.5 text-[10px] text-ivory">

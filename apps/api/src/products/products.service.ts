@@ -342,29 +342,58 @@ export class ProductsService {
     if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
       return { updated: 0 };
     }
-    await Promise.all(
-      orderedIds.map((id, index) =>
-        this.productRepo.update({ id }, { displayOrder: index + 1 }),
-      ),
+    return this.updateDisplayOrders(
+      orderedIds.map((id, index) => ({ id, displayOrder: index + 1 })),
     );
-    await this.invalidateCache();
-    return { updated: orderedIds.length };
   }
 
   async updateDisplayOrders(items: Array<{ id: string; displayOrder: number }>) {
     if (!Array.isArray(items) || items.length === 0) {
       return { updated: 0 };
     }
-    await Promise.all(
-      items.map((item) =>
-        this.productRepo.update(
-          { id: item.id },
-          { displayOrder: Math.max(0, Math.round(Number(item.displayOrder) || 0)) },
-        ),
-      ),
-    );
+
+    const deduped = new Map<string, number>();
+    for (const item of items) {
+      if (!item?.id) continue;
+      deduped.set(
+        item.id,
+        Math.max(0, Math.round(Number(item.displayOrder) || 0)),
+      );
+    }
+    const entries = Array.from(deduped.entries()).map(([id, displayOrder]) => ({
+      id,
+      displayOrder,
+    }));
+    if (entries.length === 0) {
+      return { updated: 0 };
+    }
+
+    const chunkSize = 200;
+    await this.productRepo.manager.transaction(async (manager) => {
+      for (let i = 0; i < entries.length; i += chunkSize) {
+        const chunk = entries.slice(i, i + chunkSize);
+        const params: Array<string | number> = [];
+        const cases: string[] = [];
+        const idPlaceholders: string[] = [];
+
+        for (const entry of chunk) {
+          const idParam = params.length + 1;
+          params.push(entry.id);
+          const orderParam = params.length + 1;
+          params.push(entry.displayOrder);
+          cases.push(`WHEN $${idParam} THEN $${orderParam}::int`);
+          idPlaceholders.push(`$${idParam}`);
+        }
+
+        await manager.query(
+          `UPDATE products SET "displayOrder" = CASE id ${cases.join(' ')} END WHERE id IN (${idPlaceholders.join(', ')})`,
+          params,
+        );
+      }
+    });
+
     await this.invalidateCache();
-    return { updated: items.length };
+    return { updated: entries.length };
   }
 
   async remove(id: string) {

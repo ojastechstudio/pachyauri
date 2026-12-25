@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { GripVertical, Star, Trash2, Upload } from 'lucide-react';
-import { uploadAdminMedia } from '@/lib/admin-api';
+import { toCloudinaryThumb, uploadAdminMedia } from '@/lib/admin-api';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 
 export interface ProductImageDraft {
@@ -11,7 +11,7 @@ export interface ProductImageDraft {
   cloudinaryPublicId?: string | null;
 }
 
-export function ProductImageManager({
+export const ProductImageManager = memo(function ProductImageManager({
   images,
   onChange,
   defaultAltText = '',
@@ -22,32 +22,68 @@ export function ProductImageManager({
 }) {
   const toast = useAdminToast();
   const [newUrl, setNewUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const uploading = uploadProgress !== null;
 
   const handleUploadFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    setUploading(true);
-    try {
-      const uploaded: ProductImageDraft[] = [];
-      for (const file of Array.from(files)) {
-        const res = await uploadAdminMedia(file);
-        uploaded.push({
-          url: res.url,
-          cloudinaryPublicId: res.publicId ?? null,
-          altText: defaultAltText,
-        });
+    const fileList = Array.from(files);
+    const total = fileList.length;
+    setUploadProgress({ done: 0, total });
+
+    const results: Array<ProductImageDraft | null> = new Array(total).fill(null);
+    const errors: string[] = [];
+    let nextIndex = 0;
+    let done = 0;
+    const concurrency = Math.min(3, total);
+
+    const worker = async () => {
+      while (nextIndex < total) {
+        const currentIdx = nextIndex++;
+        const file = fileList[currentIdx];
+        try {
+          const res = await uploadAdminMedia(file);
+          results[currentIdx] = {
+            url: res.url,
+            cloudinaryPublicId: res.publicId ?? null,
+            altText: defaultAltText,
+          };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Upload failed.';
+          errors.push(`${file.name}: ${msg}`);
+        } finally {
+          done += 1;
+          setUploadProgress({ done, total });
+        }
       }
-      onChange([...images, ...uploaded]);
-      toast.success(
-        uploaded.length === 1
-          ? 'Image uploaded.'
-          : `${uploaded.length} images uploaded.`,
+    };
+
+    try {
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      const uploaded = results.filter(
+        (item): item is ProductImageDraft => item !== null,
       );
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed.');
+      if (uploaded.length > 0) {
+        onChange([...images, ...uploaded]);
+        toast.success(
+          uploaded.length === 1
+            ? 'Image uploaded.'
+            : `${uploaded.length} images uploaded.`,
+        );
+      }
+      if (errors.length > 0) {
+        toast.error(
+          errors.length === 1
+            ? `Upload failed: ${errors[0]}`
+            : `${errors.length} uploads failed (${errors[0]})`,
+        );
+      }
     } finally {
-      setUploading(false);
+      setUploadProgress(null);
     }
   };
 
@@ -102,7 +138,9 @@ export function ProductImageManager({
 
         <label className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-ivory hover:bg-brand-dark">
           <Upload className="h-3.5 w-3.5" />
-          {uploading ? 'Uploading...' : 'Upload Photos'}
+          {uploadProgress
+            ? `Uploading ${uploadProgress.done}/${uploadProgress.total}...`
+            : 'Upload Photos'}
           <input
             type="file"
             accept="image/*"
@@ -159,8 +197,10 @@ export function ProductImageManager({
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-stone-linen">
                 <img
-                  src={img.url}
+                  src={toCloudinaryThumb(img.url, 400, 300)}
                   alt={img.altText || `Photo ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute left-2 top-2 flex items-center gap-1">
@@ -206,4 +246,4 @@ export function ProductImageManager({
       )}
     </div>
   );
-}
+});

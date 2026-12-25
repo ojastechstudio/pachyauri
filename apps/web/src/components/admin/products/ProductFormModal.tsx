@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   calculateDiscountPercent,
   type CollectionDto,
@@ -158,6 +158,7 @@ export function ProductFormModal({
   const [form, setForm] = useState<ProductFormState>(() =>
     buildInitialForm(product),
   );
+  const descriptionRef = useRef<string>(product?.description || '');
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [tagInput, setTagInput] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -170,7 +171,9 @@ export function ProductFormModal({
 
   useEffect(() => {
     if (open) {
-      setForm(buildInitialForm(product));
+      const initial = buildInitialForm(product);
+      setForm(initial);
+      descriptionRef.current = initial.description;
       setSlugTouched(Boolean(product));
       setTagInput('');
       setErrors({});
@@ -178,6 +181,26 @@ export function ProductFormModal({
       setNewCatName('');
     }
   }, [open, product]);
+
+  const handleDescriptionChange = useCallback((html: string) => {
+    descriptionRef.current = html;
+  }, []);
+
+  const handleColorsChange = useCallback((next: ProductColorOptionDto[]) => {
+    setForm((prev) => ({ ...prev, colorsJson: next }));
+  }, []);
+
+  const handleVariantsChange = useCallback((next: ProductVariantOptionDto[]) => {
+    setForm((prev) => ({ ...prev, variantsJson: next }));
+  }, []);
+
+  const handleAttributesChange = useCallback((next: ProductAttributeDto[]) => {
+    setForm((prev) => ({ ...prev, attributesJson: next }));
+  }, []);
+
+  const handleImagesChange = useCallback((next: ProductImageDraft[]) => {
+    setForm((prev) => ({ ...prev, images: next }));
+  }, []);
 
   const setField = <K extends keyof ProductFormState>(
     key: K,
@@ -292,7 +315,7 @@ export function ProductFormModal({
         stockCount: Number(form.stockCount) > 0 ? Math.round(Number(form.stockCount)) : 0,
         displayOrder: Math.max(0, Math.round(Number(form.displayOrder) || 0)),
         shortDescription: form.shortDescription.trim() || null,
-        description: form.description || null,
+        description: descriptionRef.current || null,
         colorsJson: form.colorsJson.filter(
           (c) =>
             c.name.trim() &&
@@ -741,8 +764,9 @@ export function ProductFormModal({
               Full Description (Rich Text)
             </label>
             <RichTextEditor
+              key={product?.id ?? 'new'}
               value={form.description}
-              onChange={(html) => setField('description', html)}
+              onChange={handleDescriptionChange}
             />
           </div>
         </section>
@@ -814,21 +838,21 @@ export function ProductFormModal({
         {/* Display-Only Color Options */}
         <ProductColorsEditor
           colors={form.colorsJson}
-          onChange={(next) => setField('colorsJson', next)}
+          onChange={handleColorsChange}
         />
 
         {/* Dynamic Variants & Attributes */}
         <ProductVariantsEditor
           variants={form.variantsJson}
-          onVariantsChange={(next) => setField('variantsJson', next)}
+          onVariantsChange={handleVariantsChange}
           attributes={form.attributesJson}
-          onAttributesChange={(next) => setField('attributesJson', next)}
+          onAttributesChange={handleAttributesChange}
         />
 
         {/* Multi-Image Manager */}
         <ProductImageManager
           images={form.images}
-          onChange={(next) => setField('images', next)}
+          onChange={handleImagesChange}
           defaultAltText={form.name}
         />
 
