@@ -6,8 +6,10 @@ import { fetchSiteConfig } from '@/lib/api';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Contact',
-  description: 'Reach Pachhyauri directly on WhatsApp or via our enquiry form.',
+  title: 'Contact — Order Nepali Pashmina in Kathmandu',
+  description:
+    'Contact Pachhyauri in Kathmandu, Nepal for pure pashmina shawls, bridal wraps, bulk wedding gifting, or international orders via WhatsApp.',
+  alternates: { canonical: '/contact' },
 };
 
 export default async function ContactPage() {

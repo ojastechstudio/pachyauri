@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { CollectionsExplorer } from '@/components/CollectionsExplorer';
-import { fetchCollections, fetchProductsPaginated } from '@/lib/api';
+import { JsonLd } from '@/components/JsonLd';
+import { fetchCollections, fetchProductsPaginated, getSiteUrl } from '@/lib/api';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Collections — Pashmina Shawls, Bridal Wraps & Stoles',
+  title: 'Collections — Pashmina Shawls, Bridal Wraps & Stoles Nepal',
   description:
-    'Explore Pachhyauri (Pachyauri) handwoven Nepali pashmina shawls, bridal wraps, daily stoles, and gift boxes in Nepal. Filter by category, sort by price or date, and order on WhatsApp.',
+    'Explore Pachhyauri (Pachyauri) 100% pure Himalayan & Chyangra pashmina shawls, bridal wraps, embroidered shawls, daily stoles, men’s wraps, and gift boxes in Nepal. Filter by category, check NPR prices, and order via WhatsApp.',
   alternates: { canonical: '/collections' },
 };
 
@@ -61,8 +62,22 @@ export default async function CollectionsPage({
       ? [{ label: 'Collections' }]
       : [{ label: 'Collections', href: '/collections' }, { label: heading }];
 
+  const siteUrl = getSiteUrl();
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: heading,
+    itemListElement: initialData.items.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `${siteUrl}/products/${p.slug}`,
+      name: p.name,
+    })),
+  };
+
   return (
     <div className="bg-ivory py-8 sm:py-12 lg:py-20">
+      <JsonLd data={itemListJsonLd} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={breadcrumbs} />
 

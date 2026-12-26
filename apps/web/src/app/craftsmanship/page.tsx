@@ -9,7 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = (p?.metaTitle || 'Craftsmanship').replace(/\s*\|\s*Pachhyauri\s*$/i, '');
   return {
     title,
-    description: p?.metaDescription || undefined,
+    description:
+      p?.metaDescription ||
+      'Discover how Pachhyauri handwoven Nepali pashmina shawls are spun, dyed, and loomed by master artisans in Kathmandu, Nepal.',
+    alternates: { canonical: '/craftsmanship' },
   };
 }
 

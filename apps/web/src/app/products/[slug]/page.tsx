@@ -24,12 +24,30 @@ export async function generateMetadata({
     /\s*\|\s*Pachhyauri\s*$/i,
     '',
   );
+  const keywords = Array.from(
+    new Set([
+      product.name,
+      ...(product.nameNp ? [product.nameNp] : []),
+      ...(product.collection?.name ? [product.collection.name, `${product.collection.name} Nepal`] : []),
+      ...(product.material ? [product.material] : []),
+      ...(product.colorway ? [`${product.colorway} pashmina`] : []),
+      ...(product.tags ?? []),
+      `${product.name} price in Nepal`,
+      'Pachhyauri',
+      'Pachyauri',
+      'Nepali Pashmina Shawl',
+      'Pure Himalayan Pashmina Nepal',
+      'Kathmandu Handwoven Shawl',
+    ]),
+  );
+
   return {
     title: cleanTitle,
     description:
       product.metaDescription ||
       product.shortDescription ||
       `Handwoven ${product.name} in Nepal. Authentic Nepali pashmina shawl priced at ${formatNpr(product.priceNpr)}.`,
+    keywords,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
       title: `${cleanTitle} | Pachhyauri`,
@@ -61,10 +79,15 @@ export default async function ProductDetailPage({
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    '@id': `${siteUrl}/products/${product.slug}#product`,
     name: product.name,
     sku: product.sku || undefined,
     description: product.shortDescription || product.description,
     image: product.images.map((i) => i.url),
+    material: product.material || undefined,
+    color: product.colorway || undefined,
+    category: product.collection?.name || undefined,
+    itemCondition: 'https://schema.org/NewCondition',
     brand: { '@type': 'Brand', name: 'Pachhyauri' },
     offers: {
       '@type': 'Offer',
@@ -74,7 +97,9 @@ export default async function ProductDetailPage({
         product.stockCount > 0
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
       url: `${siteUrl}/products/${product.slug}`,
+      seller: { '@id': `${siteUrl}/#organization` },
     },
   };
 

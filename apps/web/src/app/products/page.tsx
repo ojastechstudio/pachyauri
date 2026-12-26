@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { CollectionsExplorer } from '@/components/CollectionsExplorer';
-import { fetchCollections, fetchProductsPaginated } from '@/lib/api';
+import { JsonLd } from '@/components/JsonLd';
+import { fetchCollections, fetchProductsPaginated, getSiteUrl } from '@/lib/api';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'All Pieces',
+  title: 'All Pashmina Shawls, Wraps & Stoles in Nepal',
   description:
-    'Browse all handwoven Nepali pashmina shawls, bridal wraps, stoles, and curated gift sets in Nepali Rupees (NPR).',
+    'Browse all handwoven Nepali pashmina shawls, 100% pure Himalayan cashmere wraps, bridal shawls, embroidered shawls, stoles, and gift sets in NPR. Direct Kathmandu atelier & WhatsApp ordering.',
+  alternates: { canonical: '/products' },
 };
 
 export default async function ProductsPage({
@@ -49,8 +51,22 @@ export default async function ProductsPage({
         ? 'Curated Editions'
         : 'All Pieces';
 
+  const siteUrl = getSiteUrl();
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: title,
+    itemListElement: initialData.items.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `${siteUrl}/products/${p.slug}`,
+      name: p.name,
+    })),
+  };
+
   return (
     <div className="bg-ivory py-8 sm:py-12 lg:py-20">
+      <JsonLd data={itemListJsonLd} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: title }]} />
 
