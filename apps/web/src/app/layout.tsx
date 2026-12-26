@@ -81,8 +81,11 @@ export async function generateMetadata(): Promise<Metadata> {
       'पश्मिना शल नेपाल',
     ],
     alternates: {
-      canonical: './',
+      canonical: '/',
     },
+    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : undefined,
     robots: {
       index: true,
       follow: true,
