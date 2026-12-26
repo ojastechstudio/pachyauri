@@ -10,7 +10,7 @@
   }
 
   body {
-    font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
     background-color: #faf7f4;
     color: #1c1110;
     -webkit-font-smoothing: antialiased;
@@ -20,9 +20,17 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  .font-serif {
     font-family: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+    font-variant-numeric: lining-nums;
   }
+}
+
+.font-num {
+  font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1, 'cv01' 1;
 }
 
 .editorial-divider {

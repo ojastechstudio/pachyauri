@@ -116,7 +116,13 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private async seedAdmin() {
-    const email = this.config.get<string>('ADMIN_EMAIL', 'admin@pachyauri.com');
+    const email = this.config
+      .get<string>('ADMIN_EMAIL', 'ojastechstudio@gmail.com')
+      .trim()
+      .toLowerCase();
+    const password = this.config.get<string>('ADMIN_PASSWORD', 'Ojas@1234@098');
+    const name = this.config.get<string>('ADMIN_NAME', 'Pachhyauri Superadmin');
+
     const existing = await this.adminRepo.findOne({ where: { email } });
     if (existing) {
       if (existing.role !== 'SUPERADMIN' || !existing.isActive) {
@@ -128,9 +134,24 @@ export class SeedService implements OnApplicationBootstrap {
       return;
     }
 
-    const password = this.config.get<string>('ADMIN_PASSWORD', 'Admin@12345');
-    const name = this.config.get<string>('ADMIN_NAME', 'Pachhyauri Superadmin');
+    const legacyEmail = 'admin@pachyauri.com';
+    const legacy =
+      email !== legacyEmail
+        ? await this.adminRepo.findOne({ where: { email: legacyEmail } })
+        : null;
+
     const passwordHash = await bcrypt.hash(password, 10);
+
+    if (legacy) {
+      legacy.email = email;
+      legacy.name = name;
+      legacy.passwordHash = passwordHash;
+      legacy.role = 'SUPERADMIN';
+      legacy.isActive = true;
+      await this.adminRepo.save(legacy);
+      this.logger.log(`Migrated legacy admin account to SUPERADMIN: ${email}`);
+      return;
+    }
 
     await this.adminRepo.save(
       this.adminRepo.create({

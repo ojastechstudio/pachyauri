@@ -28,7 +28,7 @@ interface ProductTableRowProps {
   onQuickStatus: (product: ProductDto, status: ProductStatus) => void;
   onQuickToggle: (
     product: ProductDto,
-    field: 'isSignature' | 'isCurated',
+    field: 'isSignature' | 'isCurated' | 'showInCollections',
   ) => void;
   onEdit: (product: ProductDto) => void;
   onDelete: (product: ProductDto) => void;
@@ -207,6 +207,18 @@ const ProductTableRow = memo(function ProductTableRow({
           <button
             type="button"
             disabled={busy}
+            onClick={() => onQuickToggle(product, 'showInCollections')}
+            className={`border px-2 py-0.5 text-[10px] transition disabled:opacity-50 ${
+              product.showInCollections
+                ? 'border-gold bg-gold text-espresso font-medium'
+                : 'border-stone-border bg-white text-stone-muted hover:border-gold hover:text-espresso'
+            }`}
+          >
+            Collections
+          </button>
+          <button
+            type="button"
+            disabled={busy}
             onClick={() => onQuickToggle(product, 'isSignature')}
             className={`border px-2 py-0.5 text-[10px] transition disabled:opacity-50 ${
               product.isSignature
@@ -277,7 +289,7 @@ export function ProductTable({
   onQuickStatus: (product: ProductDto, status: ProductStatus) => void;
   onQuickToggle: (
     product: ProductDto,
-    field: 'isSignature' | 'isCurated',
+    field: 'isSignature' | 'isCurated' | 'showInCollections',
   ) => void;
   onEdit: (product: ProductDto) => void;
   onDelete: (product: ProductDto) => void;

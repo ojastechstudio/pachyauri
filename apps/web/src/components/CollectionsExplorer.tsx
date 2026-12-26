@@ -297,7 +297,7 @@ export function CollectionsExplorer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="mr-auto text-[11px] text-stone-muted lg:mr-1">
+          <span className="font-num mr-auto text-[11px] text-stone-muted lg:mr-1">
             {loading
               ? 'Updating...'
               : total === 0
@@ -513,7 +513,7 @@ export function CollectionsExplorer({
           aria-label="Pagination"
           className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-border pt-6 text-xs"
         >
-          <p className="text-stone-muted">
+          <p className="font-num text-stone-muted">
             Page <strong className="text-espresso">{page}</strong> of{' '}
             <strong className="text-espresso">{totalPages}</strong> ({total} pieces)
           </p>
@@ -550,7 +550,7 @@ export function CollectionsExplorer({
                         setPage(p);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className={`h-8 min-w-[2rem] border px-2 text-xs transition ${
+                      className={`font-num h-8 min-w-[2rem] border px-2 text-xs transition ${
                         p === page
                           ? 'border-brand bg-brand font-medium text-ivory'
                           : 'border-stone-border bg-white text-espresso hover:border-brand'

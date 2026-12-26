@@ -32,7 +32,7 @@ const config: Config = {
       },
       fontFamily: {
         serif: ['var(--font-serif)', 'Cormorant Garamond', 'Georgia', 'serif'],
-        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
         nepali: ['var(--font-nepali)', 'Noto Serif Devanagari', 'serif'],
       },
     },

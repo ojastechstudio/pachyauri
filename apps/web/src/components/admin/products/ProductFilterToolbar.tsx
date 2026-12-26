@@ -7,6 +7,7 @@ export type StockFilter = 'ALL' | 'IN_STOCK' | 'OUT_OF_STOCK';
 export type FeaturedFilter =
   | 'ALL'
   | 'ANY_FEATURED'
+  | 'COLLECTIONS'
   | 'SIGNATURE'
   | 'CURATED'
   | 'STANDARD';
@@ -145,6 +146,7 @@ export function ProductFilterToolbar({
         >
           <option value="ALL">All Placements</option>
           <option value="ANY_FEATURED">Featured (Any)</option>
+          <option value="COLLECTIONS">Home Collections</option>
           <option value="SIGNATURE">Signature Edit</option>
           <option value="CURATED">Curated Editions</option>
           <option value="STANDARD">Standard Only</option>

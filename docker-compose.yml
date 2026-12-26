@@ -58,8 +58,8 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       JWT_SECRET: ${JWT_SECRET:-change-this-super-secret-jwt-key-in-production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@pachyauri.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-ojastechstudio@gmail.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Ojas@1234@098}
       ADMIN_NAME: ${ADMIN_NAME:-Pachhyauri Admin}
     volumes:
       - api_uploads:/app/apps/api/uploads

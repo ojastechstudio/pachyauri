@@ -31,15 +31,13 @@ export default async function HomePage() {
     siteConfig,
     hero,
     craftsmanshipSteps,
-    collections,
+    collectionProducts = [],
     signatureProducts,
     curatedProducts,
   } = data;
 
   const copy = resolveSiteCopy(siteConfig);
   const ownerProfile = siteConfig.ownerProfileJson ?? DEFAULT_OWNER_PROFILE;
-  const featuredCollections = collections.filter((c) => c.isFeatured).slice(0, 2);
-  const secondaryCollections = collections.filter((c) => !c.isFeatured).slice(0, 4);
 
   const sigCol1 = signatureProducts.filter((_, idx) => idx === 0 || idx === 3);
   const sigCol2 = signatureProducts.filter((_, idx) => idx === 1 || idx === 4);
@@ -70,10 +68,13 @@ export default async function HomePage() {
             ) : null}
           </ScrollReveal>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 lg:mt-14 lg:grid-cols-12 lg:gap-8">
-            {/* Craftsmanship Summary Card on mobile, editorial aside on desktop */}
-            <ScrollReveal delayMs={80} className="lg:col-span-3 lg:pr-4">
-              <aside className="flex flex-col justify-start border border-stone-border bg-white p-5 lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:mt-14 lg:grid-cols-4 lg:items-stretch">
+            {/* Craftsmanship Summary Card on mobile, first column of row 1 on desktop */}
+            <ScrollReveal
+              delayMs={80}
+              className="col-span-2 lg:col-span-1 lg:pr-4"
+            >
+              <aside className="flex h-full flex-col justify-start border border-stone-border bg-white p-5 lg:border-0 lg:bg-transparent lg:p-0">
                 <h3 className="font-serif text-2xl font-normal text-espresso sm:text-3xl">
                   <RichTextRenderer html={copy.craftsmanshipHeadingHtml} inline />
                 </h3>
@@ -102,65 +103,46 @@ export default async function HomePage() {
               </aside>
             </ScrollReveal>
 
-            {/* Two Featured Large Collection Cards (2-col tight on mobile) */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:col-span-9">
-              {featuredCollections.map((col, idx) => (
-                <ScrollReveal key={col.id} delayMs={100 + idx * 80}>
-                  <Link
-                    href={`/collections?collection=${col.slug}`}
-                    className="group flex h-full flex-col border border-stone-border bg-white transition duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md"
-                  >
-                    <div className="aspect-[4/4.2] overflow-hidden bg-stone-linen sm:aspect-[4/3.1]">
-                      <img
-                        src={col.imageUrl}
-                        alt={col.name}
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-4">
-                      <div className="min-w-0">
-                        <h3 className="truncate font-serif text-base font-normal text-espresso transition group-hover:text-brand sm:text-2xl">
-                          {col.name}
-                        </h3>
-                        {col.nameNp ? (
-                          <p className="hidden font-nepali text-[11px] text-stone-muted sm:block">
-                            {col.nameNp}
-                          </p>
-                        ) : null}
-                      </div>
-                      <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 text-brand transition group-hover:translate-x-1 sm:h-4 sm:w-4" />
-                    </div>
-                  </Link>
+            {/* Admin-selected products flow full-width across all 4 columns (zero empty left space) */}
+            {collectionProducts.length > 0 ? (
+              collectionProducts.map((product, idx) => (
+                <ScrollReveal
+                  key={product.id}
+                  delayMs={Math.min(idx * 50, 250)}
+                >
+                  <ProductCard product={product} />
                 </ScrollReveal>
-              ))}
-            </div>
+              ))
+            ) : (
+              <div className="col-span-2 flex min-h-[220px] flex-col items-center justify-center border border-stone-border bg-white p-8 text-center lg:col-span-3">
+                <p className="font-serif text-2xl text-espresso">
+                  Explore our full handwoven catalog
+                </p>
+                <p className="mt-2 max-w-md text-xs text-stone-muted">
+                  Select products in Admin → Products (“Collections” toggle) to feature them directly here.
+                </p>
+                <Link
+                  href="/collections"
+                  className="mt-5 inline-flex items-center gap-2 bg-brand px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-ivory transition hover:bg-brand-dark"
+                >
+                  <span>{copy.viewAllLabel || 'View All Pieces'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
 
-          {/* Secondary Collection Cards (2-col tight on mobile) */}
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-4">
-            {secondaryCollections.map((col, idx) => (
-              <ScrollReveal key={col.id} delayMs={50 * idx}>
-                <Link
-                  href={`/collections?collection=${col.slug}`}
-                  className="group flex flex-col border border-stone-border bg-white transition duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-sm"
-                >
-                  <div className="aspect-[4/3.1] overflow-hidden bg-stone-linen sm:aspect-[4/2.75]">
-                    <img
-                      src={col.imageUrl}
-                      alt={col.name}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3">
-                    <h3 className="truncate font-serif text-[15px] font-normal text-espresso transition group-hover:text-brand sm:text-lg">
-                      {col.name}
-                    </h3>
-                    <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 text-brand transition group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
+          {collectionProducts.length > 0 ? (
+            <div className="mt-6 flex justify-end sm:mt-8">
+              <Link
+                href="/collections"
+                className="inline-flex items-center gap-1.5 border-b border-brand/50 pb-0.5 text-xs font-medium text-brand transition hover:gap-2.5 hover:border-brand"
+              >
+                <span>{copy.viewAllLabel || 'View All Pieces'}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : null}
         </div>
       </section>
 

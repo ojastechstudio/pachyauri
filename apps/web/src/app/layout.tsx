@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import {
   Cormorant_Garamond,
+  Inter,
   Noto_Serif_Devanagari,
-  Plus_Jakarta_Sans,
 } from 'next/font/google';
 import { JsonLd } from '@/components/JsonLd';
 import { StorefrontShell } from '@/components/StorefrontShell';
@@ -19,7 +19,7 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
@@ -189,7 +189,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${devanagari.variable}`}
+      className={`${cormorant.variable} ${inter.variable} ${devanagari.variable}`}
     >
       <body>
         <JsonLd data={orgJsonLd} />

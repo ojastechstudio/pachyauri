@@ -21,6 +21,30 @@ export class ProductColorOptionInputDto {
     message: 'hex must be a valid hex color code (e.g., #7D1010)',
   })
   hex: string;
+
+  @IsOptional()
+  @IsIn(['display', 'link', 'photo'])
+  mode?: 'display' | 'link' | 'photo';
+
+  @IsOptional()
+  @IsString()
+  linkedProductId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  linkedProductSlug?: string | null;
+
+  @IsOptional()
+  @IsString()
+  linkedProductName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  linkedProductImageUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
+  imageUrl?: string | null;
 }
 
 export class ProductVariantOptionInputDto {
@@ -149,6 +173,10 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   editionBadge?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  showInCollections?: boolean;
 
   @IsOptional()
   @IsBoolean()

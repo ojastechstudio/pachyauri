@@ -47,7 +47,16 @@ export class ProductEntity {
   tags: string[] | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  colorsJson: Array<{ name: string; hex: string }> | null;
+  colorsJson: Array<{
+    name: string;
+    hex: string;
+    mode?: 'display' | 'link' | 'photo';
+    linkedProductId?: string | null;
+    linkedProductSlug?: string | null;
+    linkedProductName?: string | null;
+    linkedProductImageUrl?: string | null;
+    imageUrl?: string | null;
+  }> | null;
 
   @Column({ type: 'jsonb', nullable: true })
   variantsJson: Array<{ name: string; values: string[] }> | null;
@@ -78,6 +87,9 @@ export class ProductEntity {
 
   @Column({ type: 'varchar', nullable: true })
   editionBadge: string | null;
+
+  @Column({ default: false })
+  showInCollections: boolean;
 
   @Column({ default: false })
   isSignature: boolean;

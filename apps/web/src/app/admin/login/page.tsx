@@ -8,7 +8,7 @@ import { ADMIN_TOKEN_KEY } from '@/lib/admin-api';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@pachyauri.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +63,10 @@ export default function AdminLoginPage() {
             <input
               type="email"
               required
+              placeholder="Enter admin email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full border border-ivory/20 bg-espresso px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              className="mt-1.5 w-full border border-ivory/20 bg-espresso px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/35 focus:border-gold focus:outline-none"
             />
           </div>
           <div>
@@ -75,7 +76,7 @@ export default function AdminLoginPage() {
             <input
               type="password"
               required
-              placeholder="Default: Admin@12345"
+              placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1.5 w-full border border-ivory/20 bg-espresso px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/35 focus:border-gold focus:outline-none"

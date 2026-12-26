@@ -11,7 +11,13 @@ import { MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { getPublicApiBase, getSiteUrl } from '@/lib/api';
 import { useBag } from './BagProvider';
 
-export function ProductActions({ product }: { product: ProductDto }) {
+export function ProductActions({
+  product,
+  selectedColorName,
+}: {
+  product: ProductDto;
+  selectedColorName?: string | null;
+}) {
   const { addItem, openQuickOrder, whatsappNumber } = useBag();
   const [qty, setQty] = useState(1);
   const [showQuickForm, setShowQuickForm] = useState(false);
@@ -27,12 +33,15 @@ export function ProductActions({ product }: { product: ProductDto }) {
     setLoading(true);
 
     const siteUrl = getSiteUrl();
+    const displayName = selectedColorName
+      ? `${product.name} (${selectedColorName})`
+      : product.name;
     const items = [
       {
         productId: product.id,
         slug: product.slug,
         productUrl: `${siteUrl}/products/${product.slug}`,
-        name: product.name,
+        name: displayName,
         sku: product.sku ?? undefined,
         quantity: qty,
         priceNpr: product.priceNpr,
@@ -95,7 +104,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="px-4 text-sm font-medium">{qty}</span>
+          <span className="font-num px-4 text-sm font-medium">{qty}</span>
           <button
             type="button"
             onClick={() => setQty((q) => q + 1)}
@@ -107,7 +116,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
         </div>
         <span className="text-xs text-stone-muted">
           Total:{' '}
-          <strong className="font-medium text-espresso">
+          <strong className="font-num font-semibold text-espresso">
             {formatNpr(product.priceNpr * qty)}
           </strong>
         </span>
@@ -201,7 +210,7 @@ export function ProductActions({ product }: { product: ProductDto }) {
           <p className="text-[10px] uppercase tracking-[0.12em] text-stone-muted">
             Total
           </p>
-          <p className="font-serif text-lg font-medium leading-none text-brand">
+          <p className="font-num text-base font-semibold leading-none text-brand">
             {formatNpr(product.priceNpr * qty)}
           </p>
         </div>

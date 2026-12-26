@@ -35,34 +35,50 @@ export class HomeService {
 
   async getHomePayload() {
     return this.cache.wrap('home:payload', async () => {
-      const [siteConfig, hero, craftsmanshipSteps, collections, signatureProducts, curatedProducts] =
-        await Promise.all([
-          this.siteConfigRepo.findOne({ where: {} }),
-          this.heroRepo.findOne({ where: {} }),
-          this.stepRepo.find({ order: { displayOrder: 'ASC' } }),
-          this.collectionRepo.find({
-            where: { isActive: true },
-            order: { displayOrder: 'ASC', createdAt: 'ASC' },
-          }),
-          this.productRepo.find({
-            where: { isActive: true, isSignature: true },
-            relations: { collection: true, images: true },
-            order: { displayOrder: 'ASC', createdAt: 'ASC' },
-            take: 6,
-          }),
-          this.productRepo.find({
-            where: { isActive: true, isCurated: true },
-            relations: { collection: true, images: true },
-            order: { displayOrder: 'ASC', createdAt: 'ASC' },
-            take: 4,
-          }),
-        ]);
+      const [
+        siteConfig,
+        hero,
+        craftsmanshipSteps,
+        collections,
+        collectionProducts,
+        signatureProducts,
+        curatedProducts,
+      ] = await Promise.all([
+        this.siteConfigRepo.findOne({ where: {} }),
+        this.heroRepo.findOne({ where: {} }),
+        this.stepRepo.find({ order: { displayOrder: 'ASC' } }),
+        this.collectionRepo.find({
+          where: { isActive: true },
+          order: { displayOrder: 'ASC', createdAt: 'ASC' },
+        }),
+        this.productRepo.find({
+          where: { isActive: true, showInCollections: true },
+          relations: { collection: true, images: true },
+          order: { displayOrder: 'ASC', createdAt: 'ASC' },
+        }),
+        this.productRepo.find({
+          where: { isActive: true, isSignature: true },
+          relations: { collection: true, images: true },
+          order: { displayOrder: 'ASC', createdAt: 'ASC' },
+          take: 6,
+        }),
+        this.productRepo.find({
+          where: { isActive: true, isCurated: true },
+          relations: { collection: true, images: true },
+          order: { displayOrder: 'ASC', createdAt: 'ASC' },
+          take: 4,
+        }),
+      ]);
 
       return {
         siteConfig,
         hero,
         craftsmanshipSteps,
         collections,
+        collectionProducts: collectionProducts.map((p) => ({
+          ...p,
+          images: (p.images ?? []).sort((a, b) => a.displayOrder - b.displayOrder),
+        })),
         signatureProducts: signatureProducts.map((p) => ({
           ...p,
           images: (p.images ?? []).sort((a, b) => a.displayOrder - b.displayOrder),

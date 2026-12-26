@@ -280,7 +280,7 @@ export function BagDrawer() {
                 <span className="text-[11px] uppercase tracking-[0.16em] text-stone-muted">
                   Estimated Total
                 </span>
-                <span className="font-serif text-2xl text-espresso">
+                <span className="font-num text-xl font-semibold text-espresso">
                   {formatNpr(totalNpr)}
                 </span>
               </div>

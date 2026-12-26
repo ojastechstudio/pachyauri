@@ -7,10 +7,11 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type {
-  CollectionDto,
-  ProductDto,
-  ProductStatus,
+import {
+  BRAND_COLOR_SWATCHES,
+  type CollectionDto,
+  type ProductDto,
+  type ProductStatus,
 } from '@pachyauri/types';
 import { ChevronLeft, ChevronRight, Plus, Save } from 'lucide-react';
 import {
@@ -114,16 +115,20 @@ export default function AdminProductsPage() {
 
       if (
         filters.featured === 'ANY_FEATURED' &&
+        !p.showInCollections &&
         !p.isSignature &&
         !p.isCurated
       ) {
+        return false;
+      }
+      if (filters.featured === 'COLLECTIONS' && !p.showInCollections) {
         return false;
       }
       if (filters.featured === 'SIGNATURE' && !p.isSignature) return false;
       if (filters.featured === 'CURATED' && !p.isCurated) return false;
       if (
         filters.featured === 'STANDARD' &&
-        (p.isSignature || p.isCurated)
+        (p.showInCollections || p.isSignature || p.isCurated)
       ) {
         return false;
       }
@@ -329,8 +334,17 @@ export default function AdminProductsPage() {
   );
 
   const handleQuickToggle = useCallback(
-    async (product: ProductDto, field: 'isSignature' | 'isCurated') => {
+    async (
+      product: ProductDto,
+      field: 'isSignature' | 'isCurated' | 'showInCollections',
+    ) => {
       const nextValue = !product[field];
+      const label =
+        field === 'showInCollections'
+          ? 'Home Collections'
+          : field === 'isSignature'
+            ? 'Signature'
+            : 'Curated';
       setBusy(product.id, true);
       try {
         const updated = await adminFetch<ProductDto>(
@@ -344,9 +358,7 @@ export default function AdminProductsPage() {
           prev.map((p) => (p.id === product.id ? updated : p)),
         );
         toast.success(
-          `${field === 'isSignature' ? 'Signature' : 'Curated'} ${
-            nextValue ? 'enabled' : 'removed'
-          } for "${product.name}".`,
+          `${label} ${nextValue ? 'enabled' : 'removed'} for "${product.name}".`,
         );
       } catch (err) {
         toast.error(
@@ -383,18 +395,77 @@ export default function AdminProductsPage() {
     [setBusy, toast],
   );
 
-  const handleSaved = useCallback((saved: ProductDto, isEdit: boolean) => {
-    setProducts((prev) => {
-      const next = isEdit
-        ? prev.map((p) => (p.id === saved.id ? saved : p))
-        : [saved, ...prev];
-      return next.sort((a, b) => a.displayOrder - b.displayOrder);
-    });
-    setOrderDraft((prev) => ({
-      ...prev,
-      [saved.id]: String(saved.displayOrder),
-    }));
-  }, []);
+  const handleSaved = useCallback(
+    (saved: ProductDto, isEdit: boolean) => {
+      setProducts((prev) => {
+        const next = isEdit
+          ? prev.map((p) => (p.id === saved.id ? saved : p))
+          : [saved, ...prev];
+        return next.sort((a, b) => a.displayOrder - b.displayOrder);
+      });
+      setOrderDraft((prev) => ({
+        ...prev,
+        [saved.id]: String(saved.displayOrder),
+      }));
+
+      // Silently refresh the full product list when linked colors exist or an edit may
+      // have auto-synced/unlinked sibling products on the backend.
+      if (
+        isEdit ||
+        saved.colorsJson?.some(
+          (c) => c.mode === 'link' || Boolean(c.linkedProductSlug),
+        )
+      ) {
+        adminFetch<ProductDto[]>('/admin/products')
+          .then((fresh) => {
+            setProducts(fresh);
+            syncOrderDraft(fresh);
+          })
+          .catch(() => undefined);
+      }
+    },
+    [syncOrderDraft],
+  );
+
+  const productLinkOptions = useMemo(
+    () =>
+      products.map((p) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        sku: p.sku,
+        imageUrl: p.images?.[0]?.url ?? null,
+      })),
+    [products],
+  );
+
+  const colorPresets = useMemo(() => {
+    const map = new Map<string, { name: string; hex: string; count: number }>();
+    for (const sw of BRAND_COLOR_SWATCHES) {
+      map.set(sw.name.toLowerCase(), {
+        name: sw.name,
+        hex: sw.hex.toUpperCase(),
+        count: 0,
+      });
+    }
+    for (const p of products) {
+      for (const c of p.colorsJson ?? []) {
+        const name = (c.name || '').trim();
+        const hex = (c.hex || '').trim().toUpperCase();
+        if (!name || !hex) continue;
+        const key = name.toLowerCase();
+        const existing = map.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          map.set(key, { name, hex, count: 1 });
+        }
+      }
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    );
+  }, [products]);
 
   const rangeStart = filteredProducts.length === 0 ? 0 : pageOffset + 1;
   const rangeEnd = Math.min(
@@ -531,6 +602,8 @@ export default function AdminProductsPage() {
           open={modalOpen}
           product={editingProduct}
           collections={collections}
+          allProducts={productLinkOptions}
+          colorPresets={colorPresets}
           onCollectionCreated={(col) =>
             setCollections((prev) => [...prev, col])
           }

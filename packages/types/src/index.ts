@@ -213,9 +213,18 @@ export interface ProductAttributeDto {
   value: string;
 }
 
+export type ProductColorActionMode = 'display' | 'link' | 'photo';
+
 export interface ProductColorOptionDto {
   name: string;
   hex: string;
+  mode?: ProductColorActionMode;
+  linkedProductId?: string | null;
+  linkedProductSlug?: string | null;
+  linkedProductName?: string | null;
+  linkedProductImageUrl?: string | null;
+  linkedProductImages?: ProductImageDto[];
+  imageUrl?: string | null;
 }
 
 export interface ProductDto {
@@ -241,6 +250,7 @@ export interface ProductDto {
   careInstructions?: string | null;
   colorway?: string | null;
   editionBadge?: string | null;
+  showInCollections?: boolean;
   isSignature: boolean;
   isCurated: boolean;
   isActive: boolean;
@@ -317,6 +327,7 @@ export interface HomePayloadDto {
   hero: HeroSectionDto;
   craftsmanshipSteps: CraftsmanshipStepDto[];
   collections: CollectionDto[];
+  collectionProducts?: ProductDto[];
   signatureProducts: ProductDto[];
   curatedProducts: ProductDto[];
 }

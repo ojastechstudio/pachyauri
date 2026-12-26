@@ -16,7 +16,12 @@ import { AdminModal } from '@/components/admin/ui/AdminModal';
 import { useAdminToast } from '@/components/admin/ui/AdminToast';
 import { resolveProductStatus } from '@/components/admin/ui/AdminStatusBadge';
 import { adminFetch } from '@/lib/admin-api';
-import { ProductColorsEditor } from './ProductColorsEditor';
+import {
+  ProductColorsEditor,
+  SELF_PRODUCT_SENTINEL,
+  isSelfColorLink,
+  resolveColorMode,
+} from './ProductColorsEditor';
 import {
   ProductImageManager,
   type ProductImageDraft,
@@ -50,6 +55,7 @@ interface ProductFormState {
   variantsJson: ProductVariantOptionDto[];
   attributesJson: ProductAttributeDto[];
   images: ProductImageDraft[];
+  showInCollections: boolean;
   isSignature: boolean;
   isCurated: boolean;
   metaTitle: string;
@@ -92,6 +98,7 @@ function buildInitialForm(product?: ProductDto | null): ProductFormState {
       variantsJson: [],
       attributesJson: [],
       images: [],
+      showInCollections: false,
       isSignature: false,
       isCurated: false,
       metaTitle: '',
@@ -133,6 +140,7 @@ function buildInitialForm(product?: ProductDto | null): ProductFormState {
       cloudinaryPublicId: img.cloudinaryPublicId ?? null,
     })),
     isSignature: Boolean(product.isSignature),
+    showInCollections: Boolean(product.showInCollections),
     isCurated: Boolean(product.isCurated),
     metaTitle: product.metaTitle || '',
     metaDescription: product.metaDescription || '',
@@ -143,6 +151,8 @@ export function ProductFormModal({
   open,
   product,
   collections,
+  allProducts = [],
+  colorPresets = [],
   onCollectionCreated,
   onClose,
   onSaved,
@@ -150,6 +160,14 @@ export function ProductFormModal({
   open: boolean;
   product: ProductDto | null;
   collections: CollectionDto[];
+  allProducts?: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    sku?: string | null;
+    imageUrl?: string | null;
+  }>;
+  colorPresets?: Array<{ name: string; hex: string; count: number }>;
   onCollectionCreated: (col: CollectionDto) => void;
   onClose: () => void;
   onSaved: (saved: ProductDto, isEdit: boolean) => void;
@@ -188,6 +206,12 @@ export function ProductFormModal({
 
   const handleColorsChange = useCallback((next: ProductColorOptionDto[]) => {
     setForm((prev) => ({ ...prev, colorsJson: next }));
+    setErrors((prev) => {
+      if (!prev.colorsJson) return prev;
+      const copy = { ...prev };
+      delete copy.colorsJson;
+      return copy;
+    });
   }, []);
 
   const handleVariantsChange = useCallback((next: ProductVariantOptionDto[]) => {
@@ -278,6 +302,21 @@ export function ProductFormModal({
       }
     }
 
+    const currentSlug = slugify(form.slug);
+    const hasOtherLinks = form.colorsJson.some(
+      (c) =>
+        resolveColorMode(c) === 'link' &&
+        Boolean(c.linkedProductSlug) &&
+        !isSelfColorLink(c, form.id, currentSlug),
+    );
+    const hasSelfLink = form.colorsJson.some((c) =>
+      isSelfColorLink(c, form.id, currentSlug),
+    );
+    if (hasOtherLinks && !hasSelfLink) {
+      next.colorsJson =
+        "Please set this product's own color so linked products can automatically link back to it.";
+    }
+
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -316,11 +355,64 @@ export function ProductFormModal({
         displayOrder: Math.max(0, Math.round(Number(form.displayOrder) || 0)),
         shortDescription: form.shortDescription.trim() || null,
         description: descriptionRef.current || null,
-        colorsJson: form.colorsJson.filter(
-          (c) =>
-            c.name.trim() &&
-            /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(c.hex.trim()),
-        ),
+        colorsJson: form.colorsJson
+          .filter(
+            (c) =>
+              c.name.trim() &&
+              /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(c.hex.trim()),
+          )
+          .map((c) => {
+            const base = {
+              name: c.name.trim(),
+              hex: c.hex.trim().toUpperCase(),
+            };
+            if (c.mode === 'photo' && c.imageUrl?.trim()) {
+              return {
+                ...base,
+                mode: 'photo' as const,
+                imageUrl: c.imageUrl.trim(),
+              };
+            }
+            if (c.mode === 'link' && c.linkedProductSlug) {
+              const isSelf = isSelfColorLink(c, form.id, slugify(form.slug));
+              if (isSelf) {
+                return {
+                  ...base,
+                  mode: 'link' as const,
+                  linkedProductId: form.id || SELF_PRODUCT_SENTINEL,
+                  linkedProductSlug: slugify(form.slug),
+                  linkedProductName: form.name.trim(),
+                  linkedProductImageUrl: form.images[0]?.url ?? null,
+                };
+              }
+              return {
+                ...base,
+                mode: 'link' as const,
+                linkedProductId: c.linkedProductId ?? null,
+                linkedProductSlug: c.linkedProductSlug,
+                linkedProductName: c.linkedProductName ?? null,
+                linkedProductImageUrl: c.linkedProductImageUrl ?? null,
+              };
+            }
+            if (!c.mode && c.imageUrl?.trim() && !c.linkedProductSlug) {
+              return {
+                ...base,
+                mode: 'photo' as const,
+                imageUrl: c.imageUrl.trim(),
+              };
+            }
+            if (!c.mode && c.linkedProductSlug) {
+              return {
+                ...base,
+                mode: 'link' as const,
+                linkedProductId: c.linkedProductId ?? null,
+                linkedProductSlug: c.linkedProductSlug,
+                linkedProductName: c.linkedProductName ?? null,
+                linkedProductImageUrl: c.linkedProductImageUrl ?? null,
+              };
+            }
+            return { ...base, mode: 'display' as const };
+          }),
         variantsJson: form.variantsJson.filter(
           (v) => v.name.trim() && v.values.length > 0,
         ),
@@ -333,6 +425,7 @@ export function ProductFormModal({
           cloudinaryPublicId: img.cloudinaryPublicId ?? null,
           displayOrder: i + 1,
         })),
+        showInCollections: form.showInCollections,
         isSignature: form.isSignature,
         isCurated: form.isCurated,
         metaTitle: form.metaTitle.trim() || null,
@@ -725,6 +818,17 @@ export function ProductFormModal({
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
+                checked={form.showInCollections}
+                onChange={(e) =>
+                  setField('showInCollections', e.target.checked)
+                }
+                className="accent-brand"
+              />
+              <span>Show in Home Collections</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
                 checked={form.isSignature}
                 onChange={(e) => setField('isSignature', e.target.checked)}
                 className="accent-brand"
@@ -835,9 +939,17 @@ export function ProductFormModal({
           </div>
         </section>
 
-        {/* Display-Only Color Options */}
+        {/* Color Options (Display, Link Product, or Switch Photo) */}
         <ProductColorsEditor
           colors={form.colorsJson}
+          availableProducts={allProducts}
+          productImages={form.images}
+          colorPresets={colorPresets}
+          currentProductId={form.id}
+          currentProductName={form.name}
+          currentProductSlug={slugify(form.slug)}
+          currentProductImageUrl={form.images[0]?.url ?? null}
+          validationError={errors.colorsJson}
           onChange={handleColorsChange}
         />
 

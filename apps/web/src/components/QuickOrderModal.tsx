@@ -113,12 +113,12 @@ export function QuickOrderModal({
                 {product.name}
               </h2>
               <div className="mt-0.5 flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-brand">
+                <span className="font-num font-semibold text-brand">
                   {formatNpr(product.priceNpr)}
                 </span>
                 {product.compareAtPriceNpr &&
                 product.compareAtPriceNpr > product.priceNpr ? (
-                  <span className="text-stone-muted line-through">
+                  <span className="font-num text-stone-muted line-through">
                     {formatNpr(product.compareAtPriceNpr)}
                   </span>
                 ) : null}
@@ -149,7 +149,7 @@ export function QuickOrderModal({
               >
                 <Minus className="h-3 w-3" />
               </button>
-              <span className="w-6 text-center font-medium">{qty}</span>
+              <span className="font-num w-6 text-center font-medium">{qty}</span>
               <button
                 type="button"
                 onClick={() => setQty((q) => q + 1)}

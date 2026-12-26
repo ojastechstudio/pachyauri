@@ -89,29 +89,25 @@ export default async function CollectionDetailPage({
           ]}
         />
 
-        <div className="mb-8 mt-6 grid grid-cols-1 items-center gap-6 border-b border-stone-border pb-8 sm:mt-8 sm:gap-10 sm:pb-12 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <h1 className="font-serif text-4xl font-normal text-espresso sm:text-5xl lg:text-6xl">
+        <div className="mb-6 mt-4 flex flex-col justify-between gap-3 border-b border-stone-border pb-6 sm:mb-10 sm:mt-6 sm:gap-4 sm:pb-8 md:flex-row md:items-end">
+          <div>
+            <h1 className="font-serif text-3xl font-normal text-espresso sm:text-5xl lg:text-6xl">
               {col.name}
             </h1>
             {col.nameNp ? (
-              <p className="mt-1 font-nepali text-base text-brand/80">{col.nameNp}</p>
+              <p className="mt-1 font-nepali text-sm text-brand/80 sm:text-base">
+                {col.nameNp}
+              </p>
             ) : null}
             {col.description ? (
-              <p className="mt-3 max-w-lg text-xs leading-relaxed text-stone-muted sm:mt-4 sm:text-sm">
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-stone-muted sm:mt-3 sm:text-sm">
                 {col.description}
               </p>
             ) : null}
           </div>
-          <div className="lg:col-span-6">
-            <div className="aspect-[16/9] overflow-hidden border border-stone-border bg-stone-linen">
-              <img
-                src={col.imageUrl}
-                alt={col.name}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </div>
+          <p className="text-[11px] text-stone-muted sm:text-xs">
+            Prices shown in Nepali Rupees (NPR)
+          </p>
         </div>
 
         <CollectionsExplorer
