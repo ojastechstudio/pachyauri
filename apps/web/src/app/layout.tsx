@@ -215,6 +215,7 @@ export default async function RootLayout({
     priceRange: 'NPR',
     currenciesAccepted: 'NPR',
     parentOrganization: { '@id': `${siteUrl}/#organization` },
+    hasMap: 'https://share.google/8tzae2TxgQYgw7k5t',
     areaServed: [
       {
         '@type': 'Country',
